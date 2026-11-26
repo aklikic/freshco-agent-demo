@@ -695,22 +695,61 @@ flowchart TD
 | F2 | Correct at-risk SKUs identified | Compare agent output to manual calculation against seed data | `sam eval` (response match) | — |
 | F3 | Severity classified correctly | Test all 3 levels: low, medium, high | `sam eval` (tool match) | — |
 | F4 | Transfer proposal is feasible | Source store has enough stock; cost correct | `sam eval` (response match + LLM judge) | — |
-| F5 | Approval enforced by role | Store mgr blocked above EUR 500; regional approves | Manual test in AM desktop | AM desktop (approval card) |
+| F5 | Approval enforced by role | Store mgr blocked above EUR 500; regional approves | `sam task send --hil-approve/--hil-deny` | AM desktop (approval card) |
 | F6 | Transfer executed exactly once | Replay same event → no duplicate in WMS | Script: publish twice, check WMS logs | — |
 | F7 | Fan-out works | Same event in all 3 queues | Script: publish + check queue depths | Broker console |
 | F8 | Ordering maintained | Two transfers for same store processed in order | Script: publish 2 events, check WMS log order | — |
 | F9 | Resilience proven | Kill consumer → restart → redelivered | Script: kill + restart + check | Broker console (queue depth) |
 | F10 | Every decision audited | Audit queue has records for each step | Script: drain audit queue, check completeness | — |
 
+### Agent-level
+
+| # | Criterion | How to verify | Harness (local) | External |
+|---|-----------|---------------|-----------------|----------|
+| A1 | ImpactAgent low severity (short delay, no SKU at risk) | `sam task send` with 30-min delay → severity=low | `sam eval` | — |
+| A2 | ImpactAgent medium severity (non-perishable only) | `sam task send` with non-perishable SKUs only → severity=medium | `sam eval` | — |
+| A3 | ImpactAgent high severity (perishable at risk) | `sam task send` with demo scenario → severity=high | `sam eval` | — |
+| A4 | ReplenishmentAgent no surplus available | `sam task send` with SKUs no store has → empty proposal with reason | `sam eval` | — |
+| A5 | ApprovalAgent cost ≤ EUR 500 (store mgr can approve) | `sam task send` with totalCost=400 → can_approve=true | `sam eval` | — |
+| A6 | ApprovalAgent cost > EUR 500 (escalate) | `sam task send` with totalCost=600 → escalate_to=regional_manager | `sam eval` | — |
+| A7 | ApprovalAgent denial path | `sam task send --hil-deny` → TransferDenied | `sam eval` | AM desktop |
+
+### Integration
+
+| # | Criterion | How to verify | Harness (local) | External |
+|---|-----------|---------------|-----------------|----------|
+| I1 | Full workflow high severity (event-driven) | Simulator → broker → entrypoint → workflow completes | `sam` logs + Activities | AM desktop |
+| I2 | Full workflow medium severity (auto-approve) | Event with non-perishable only → skips ApprovalAgent → publishes | `sam` logs | — |
+| I3 | Full workflow low severity (log only) | Event with short delay → no transfer | `sam` logs | — |
+| I4 | WMS receives TransferRequested | Workflow publishes → WMS consumer logs it | WMS consumer logs | — |
+| I5 | Duplicate event handling | Publish same shipmentId twice → second run doesn't create duplicate transfer | WMS dedup check | — |
+| I6 | Multiple stores delayed | Two events for different stores → both processed, correct partitioning | Queue depth + WMS logs | — |
+
+### Infrastructure
+
+| # | Criterion | How to verify | Harness (local) | External |
+|---|-----------|---------------|-----------------|----------|
+| Q1 | DMQ receives poison messages | Publish invalid message → 3 redeliveries → lands in q.wms.transfers.dmq | SEMP: check DMQ depth | Broker console |
+| Q2 | TTL expires stale messages | Publish to q.wms.transfers → wait 10 min → message gone | SEMP: check queue depth | — |
+| Q3 | Partitioned queue ordering | Two messages same storeId → same partition → processed in order | WMS consumer log order | — |
+
 ### Governance
 
 | # | Criterion | How to verify | Harness (local) | External |
 |---|-----------|---------------|-----------------|----------|
-| G1 | Token usage tracked per agent | Each agent call logged with token count | `sam` logs / API | AM dashboard |
+| G1 | Token usage tracked per agent | Each agent call logged with token count | `sam` logs / Activities | AM dashboard |
 | G2 | Token budget enforced | Agent exceeding budget is warned/blocked | Config + test with low budget | AM dashboard |
 | G3 | RBAC limits tool access | Restricted role cannot call unauthorized tools | `sam eval` or manual test | AM desktop (Enterprise) |
 | G4 | Audit trail is complete | Every agent decision, approval, and denial logged | Script: drain audit queue | — |
 | G5 | A2A agent governed at edge | External agent calls tracked with token usage | `sam` logs | AM dashboard |
+
+### Observability
+
+| # | Criterion | How to verify | Harness (local) | External |
+|---|-----------|---------------|-----------------|----------|
+| O1 | Token count per agent per run visible | Activities view shows token breakdown | Activities API | AM dashboard |
+| O2 | Workflow execution time < 60s | Activities view shows duration | Activities API | AM dashboard |
+| O3 | Tool call success/failure rate visible | Activities view shows tool call outcomes | Activities API | AM dashboard |
 
 ### Evaluation
 
@@ -754,12 +793,12 @@ What the harness (Claude Code / CLI) needs to validate each criterion:
 | E7 | Model comparison | `sam eval` against both models, compare scores | Yes (scores) |
 
 ```mermaid
-pie title Harness coverage (22 criteria)
-    "Fully harness-testable" : 20
-    "Harness-testable but UI tells better story" : 2
+pie title Harness coverage (38 criteria)
+    "Fully harness-testable" : 35
+    "Harness-testable but UI tells better story" : 3
 ```
 
-**22 of 22 criteria are testable from the harness** using `sam eval`, `sam task send`,
+**38 of 38 criteria are testable from the harness** using `sam eval`, `sam task send`,
 Broker MCP, and scripts. No criterion strictly requires a console or desktop UI.
 
 The 2 where the UI adds value (not required, but better for the demo):
