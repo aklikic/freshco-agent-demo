@@ -642,6 +642,50 @@ sam task send --insecure "Run the stockout-firefighter workflow with this event:
 - With `input_schema` matching the payload fields, they're available as `workflow.input.storeId` etc.
 - This is critical for event-driven workflows — template refs like `{{workflow.input.storeId}}` only work with `input_schema`
 
+## Testing pyramid — lesson learned
+
+We built tools → agents → workflow → entrypoint and tested mostly E2E. This made debugging
+hard — when the workflow failed, was it the tool, the agent prompt, the data mapping, or
+the entrypoint? Each failure required digging through logs.
+
+**What we should have done (and should bake into the SDD process):**
+
+```
+Level 1: Unit test tools       — does query_inventory return the right data?
+                                  Test: run tool binary with --schema + invoke with test args
+                                  Blocker: STR sandbox makes local tool testing hard
+                                  Fix: sam toolset validate (schema only), need a tool invoke test mode
+
+Level 2: Unit test agents      — does ImpactAgent classify severity correctly?
+                                  Test: sam task send --agent <name> with known input
+                                  Verify: output matches expected (structured output via output_schema)
+
+Level 3: Integration workflow  — does the DAG route correctly through all paths?
+                                  Test: sam task send to orchestrator with workflow name
+                                  Verify: each path (low/medium/high) produces correct output
+
+Level 4: E2E local             — does the entrypoint + workflow + tools work together?
+                                  Test: sam task send → workflow → all agents → result
+                                  Verify: end-to-end result matches spec
+
+Level 5: E2E remote broker     — does the event-driven flow work with the cloud broker?
+                                  Test: simulator → broker → entrypoint → workflow
+                                  Verify: event consumed, workflow triggered, result correct
+```
+
+**What should run in CI pipeline (Phase 5):**
+- Level 1: `sam toolset validate` (schema check — fast, no LLM)
+- Level 2: `sam eval` with eval dataset (agent behavior — uses LLM, slower)
+- Level 3: `sam eval` with workflow test cases (integration — uses LLM)
+- Level 4-5: not in CI — too slow, needs running broker + entrypoint
+
+**Current gaps in Agent Mesh testing support:**
+1. No `sam toolset invoke` command for local tool testing outside sandbox
+2. No `sam workflow test` command for testing individual paths without full deploy
+3. `sam toolset validate` only checks schema, doesn't invoke with test data
+4. `sam eval` is the only structured test framework, but it's LLM-dependent (non-deterministic)
+5. No way to test workflow data mappings (`{{node.output.field}}`) without deploying and running
+
 **Desktop app platform API ports:**
 - `localhost:8800` — platform API (declarative config, agents, workflows)
 - `localhost:8090` — unknown (returns 404 for /api/v2)
