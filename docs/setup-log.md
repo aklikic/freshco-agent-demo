@@ -1,0 +1,256 @@
+# Setup log — Phase 0
+
+> Tracking the onboarding experience step by step. Each step records what worked,
+> what was manual, and what friction we hit. This feeds into the SDD proposal (T62)
+> as real evidence of the developer experience.
+
+## Setup steps
+
+| # | Step | Method | Time | Friction / Notes |
+|---|------|--------|------|-----------------|
+| 1 | Install Agent Mesh desktop app | CLI (`curl \| sh`) | ~1 min | Smooth. Downloaded DMG, installed to /Applications automatically. Printed alias instruction for `sam` CLI. |
+| 2 | Verify `sam --version` | CLI | 5 sec | v2.588.1. Need to add alias or use full path: `/Applications/Solace Agent Mesh.app/Contents/MacOS/sam-desktop` |
+| 3 | Create Solace Cloud account | Browser (manual) | | Only step that truly requires a browser — no API without an account first |
+| 3b | Create API token | Browser (Account → Token Management) | | Needed for REST API / EP MCP. One-time manual step. |
+| 4 | Create cloud broker service | **Could be CLI** (`REST API` or `sc` CLI or Terraform) | | Initially assumed browser-only — actually automatable with API token! |
+| 5 | Note broker connection details | REST API (`GET /services/{id}`) | ~1 min | All extracted programmatically — host, ports, creds, VPN |
+| 5b | MQTT round-trip test | Python `paho-mqtt` → cloud broker | ~5 sec | PASS: publish to `test/freshco/ping`, received back. Broker is live. |
+| 6 | Run `sam init` — connect Gemini | CLI (interactive) | | |
+| 7 | Test Agent Mesh with a prompt | CLI (`sam task send`) | | |
+| 8 | Install Broker MCP server | `go install github.com/SolaceProducts/solace-broker-mcp/cmd/server@latest` | ~30 sec | Installs as `~/go/bin/server`. Requires Go. |
+| 8b | Create Broker MCP config | Write `broker-mcp-config.yaml` | ~2 min | Gotcha: `msg_vpn` is not a valid field — just use `url` + `auth`. Config uses `${VAR}` substitution from `.env`. |
+| 8c | Test Broker MCP server | Start server + test | ~1 min | 54 tools loaded (write tools enabled). Server uses SSE transport, not plain HTTP POST. |
+| 9 | Add Broker MCP to Claude Code | `claude mcp add solace-broker --transport http http://localhost:9090/mcp -s project` | ~5 sec | Creates `.mcp.json` in project root. Server must be running separately. |
+| 10 | Test Broker MCP (read-only prompt) | Claude Code | ~5 sec | PASS: `list-queues` returned 0 queues (empty broker). 54 tools available. |
+| 11 | Install EP MCP server | `uvx` (auto-downloads on first use) | ~5 sec | Prerequisite: `uv` package manager (`curl -LsSf https://astral.sh/uv/install.sh \| sh`) |
+| 12 | Add EP MCP to Claude Code | Edit `.mcp.json` — stdio transport with env `SOLACE_API_TOKEN` | ~2 min | Gotcha: `claude mcp add` with `-e` flag puts token in args, not env. Had to edit `.mcp.json` manually. |
+| 13 | Test EP MCP (read-only prompt) | Claude Code | ~5 sec | PASS: `getApplicationDomains` returned 0 domains (fresh account). |
+| 14 | Install Solace agent skills | | | Skipping for now — messaging skills not needed until Phase 2 |
+| 15 | Test messaging skill fires on prompt | | | Deferred to Phase 2 |
+
+## Detailed step log (for SDD / skills reference)
+
+### Step 1: Install Agent Mesh desktop app
+```bash
+curl -fsSL https://raw.githubusercontent.com/SolaceProducts/solace-agent-mesh/main/install/install.sh | sh
+```
+- Downloads DMG, installs to `/Applications/Solace Agent Mesh.app`
+- Prints alias instruction: `alias sam='"/Applications/Solace Agent Mesh.app/Contents/MacOS/sam-desktop"'`
+- Full path to CLI: `/Applications/Solace Agent Mesh.app/Contents/MacOS/sam-desktop`
+- Version installed: 2.588.1
+
+### Step 2: Verify sam CLI
+```bash
+"/Applications/Solace Agent Mesh.app/Contents/MacOS/sam-desktop" --version
+# sam version 2.588.1
+```
+
+### Step 3: Solace Cloud account
+- Manual: https://console.solace.cloud/login/new-account
+- Trial = Enterprise-100 for 30 days
+- Left nav shows: Designer, Catalog, Runtime Event Manager, KPI Dashboard, Micro Integrations, Cluster Manager, Mesh Manager, Insights
+
+### Step 3b: Create API token
+- Manual: Account (top right) → Token Management → Create token
+- Need: full permissions (services, Event Portal, SEMP)
+- Token is a JWT, store in `.env` as `SOLACE_CLOUD_TOKEN`
+
+### Step 4: Create broker service (from terminal!)
+**Discovery: list available datacenters**
+```bash
+curl -s -H "Authorization: Bearer $SOLACE_CLOUD_TOKEN" \
+  "https://api.solace.cloud/api/v0/datacenters" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)['data']
+eu = [d for d in data if d.get('continent') == 'Europe' and d.get('available') and 'developer' in d.get('supportedServiceClasses', [])]
+for d in eu:
+    print(f'{d[\"id\"]:40} {d[\"displayName\"]}')"
+```
+Result: 16 EU datacenters available. We picked `aks-westeurope` (Netherlands).
+
+**Discovery: list service types and classes**
+```bash
+curl -s -H "Authorization: Bearer $SOLACE_CLOUD_TOKEN" \
+  "https://api.solace.cloud/api/v0/serviceTypes" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)['data']
+for st in data:
+    classes = [sc['id'] for sc in st.get('serviceClasses', [])]
+    print(f'{st[\"id\"]:20} classes: {classes}')"
+```
+Result:
+- `free` → `['free']`
+- `developer` → `['developer']`
+- `enterprise` → `['enterprise-250-nano', 'enterprise-kilo', ...]`
+- `enterprise-standalone` → `['enterprise-1k-standalone', ...]`
+
+**Gotcha:** `developer` is its own serviceTypeId, not under `enterprise`. First attempt with
+`serviceTypeId: "enterprise", serviceClassId: "developer"` failed with
+"No service class with id developer is associated with service type enterprise".
+
+**Create the broker**
+```bash
+curl -s -X POST \
+  -H "Authorization: Bearer $SOLACE_CLOUD_TOKEN" \
+  -H "Content-Type: application/json" \
+  "https://api.solace.cloud/api/v0/services" \
+  -d '{
+    "name": "freshco-demo",
+    "serviceTypeId": "developer",
+    "serviceClassId": "developer",
+    "datacenterId": "aks-westeurope",
+    "adminState": "start"
+  }'
+```
+Result: `serviceId: uva3r192unq`, `msgVpnName: msgvpn-uva3r192unq`, `creationState: pending`
+
+Developer tier limits:
+- Clients: 100
+- Queues: 100
+- Storage: 25 GB
+- Network: 8 Mbps, 2 GB/month
+
+### Step 4b: Token invalidation gotcha
+After creating the broker, the original API token returned 401 with
+`"Your permissions have changed"` (subCode 4000_215). Had to regenerate the token
+in the console. This happens because the org's state changed (new service created)
+and the token's permission snapshot became stale.
+
+**DX friction:** no warning that this would happen. The token worked for the create
+call but not for subsequent reads. Regenerating fixed it.
+
+### Step 5: Get connection details (from terminal)
+```bash
+source .env && curl -s -H "Authorization: Bearer $SOLACE_CLOUD_TOKEN" \
+  "https://api.solace.cloud/api/v0/services/$SOLACE_SERVICE_ID" | python3 -c "
+import sys, json
+d = json.load(sys.stdin)['data']
+# Messaging protocols
+for mp in d.get('messagingProtocols', []):
+    for ep in mp.get('endPoints', []):
+        print(f'{mp[\"name\"]:20} {ep[\"name\"]:30} {ep[\"uris\"][0]}')
+# Client credentials
+print(f'Username: {d.get(\"MSG_USER\", \"solace-cloud-client\")}')
+"
+```
+
+Connection details extracted programmatically:
+- MQTT: `ssl://mr-connection-cs19ck9bps5.messaging.solace.cloud:8883`
+- SMF: `tcps://mr-connection-cs19ck9bps5.messaging.solace.cloud:55443`
+- SEMP: `https://mr-connection-cs19ck9bps5.messaging.solace.cloud:943`
+- VPN: `msgvpn-uva3r192unq`
+- Client: `solace-cloud-client` / (in .env)
+- SEMP admin: `msgvpn-uva3r192unq-admin` / (in .env)
+
+Credentials found in different places in the API response:
+- Messaging creds: top-level `username`/`password` fields in `messagingProtocols`
+- SEMP creds: `username`/`password` in `managementProtocols` where `name == "SEMP"`
+- Client usernames: empty `clientUsernames` array (not used for creds — confusing naming)
+
+## DX observations
+
+### What the harness could do
+- Install Agent Mesh (curl | sh)
+- List datacenters, service types (REST API)
+- Create broker service (REST API)
+- Get connection details (REST API)
+- All from the terminal — no browser needed after initial account + token creation
+
+### What required leaving the terminal
+- Create Solace Cloud account (one-time, browser)
+- Create API token (one-time, browser)
+
+### Friction points / gaps
+1. **Service type/class naming confusion** — `developer` is a serviceTypeId, not a serviceClassId under `enterprise`. Error message was clear but the naming is unintuitive.
+2. **No `sam` command for cloud provisioning** — `sam` manages Agent Mesh, but can't create/manage cloud broker services. Need to use the REST API directly.
+3. **API not documented in Agent Mesh docs** — the cloud REST API is in the Solace Cloud docs, not linked from the Agent Mesh getting-started flow. A developer following the AM docs wouldn't know they can automate broker provisioning.
+4. **Alias needed for sam** — the desktop app installs to /Applications but doesn't add `sam` to PATH. Need to manually add alias.
+
+### Step 6: Agent Mesh desktop app — Gemini setup
+- Opened app from Launchpad
+- Setup dialog asked for LLM provider → selected Google Gemini
+- Entered Gemini API key
+- App config stored at `~/Library/Application Support/sam/`
+- App includes embedded broker + 30 built-in skills
+
+### Steps 8-9: Broker MCP server
+```bash
+# Install (requires Go)
+go install github.com/SolaceProducts/solace-broker-mcp/cmd/server@latest
+# Binary lands at ~/go/bin/server
+
+# Config: broker-mcp-config.yaml
+# Key fields: mcp_client_auth.mode, enable_write_tools, brokers.{name}.url, brokers.{name}.auth
+# Gotcha: no msg_vpn field — VPN is implied by the SEMP auth user
+
+# Start server (must be running before Claude Code connects)
+source .env && export SOLACE_SEMP_USERNAME SOLACE_SEMP_PASSWORD && \
+  CONFIG_FILE=./broker-mcp-config.yaml ~/go/bin/server
+
+# Add to Claude Code
+claude mcp add solace-broker --transport http http://localhost:9090/mcp -s project
+```
+
+### Steps 11-12: Event Portal MCP server
+```bash
+# Install uv (prerequisite)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# No pre-install needed — uvx downloads on first use
+# Add to Claude Code via .mcp.json (stdio transport):
+{
+  "solace-event-portal": {
+    "type": "stdio",
+    "command": "~/.local/bin/uvx",
+    "args": ["--from", "solace-event-portal-designer-mcp", "solace-ep-designer-mcp"],
+    "env": { "SOLACE_API_TOKEN": "<your-token>" }
+  }
+}
+
+# Gotcha: claude mcp add with -e flag puts token in args, not env. Edit .mcp.json manually.
+# Gotcha: .mcp.json contains secrets — add to .gitignore
+```
+
+### Major discovery: Agent Mesh desktop ships with built-in skills
+
+The desktop app (v2.588.1) includes **30 built-in skills** at
+`~/Library/Application Support/sam/data/solace-agent-mesh/str-runtime/skills/`.
+
+Key skills relevant to our demo:
+
+| Skill | What it does | Has references? |
+|-------|-------------|-----------------|
+| `sam-agent-design` | Agent instruction writing, HITL, modes, model selection | Yes |
+| `sam-workflow-design` | Workflow YAML, node types, retry/timeout, anti-patterns | Yes |
+| `sam-a2a-agent-design` | A2A proxy design, when proxy vs MCP vs native | No (inline) |
+| `sam-test-harness` | Generate test plans, run tests, produce recommendations | Yes (tools) |
+| `sam-concepts` | Component types, agent anatomy, tool ecosystem | Yes |
+| `sam-best-practices` | Decision frameworks, component selection, pitfalls | Yes |
+| `sam-docs` | Full official docs (architecture, config, dev, deploy) | Yes (large) |
+| `sam-build-apply` | Apply config changes (tool-based) | Yes (tools) |
+| `sam-skill-design` | How to author custom skills | Yes |
+| `sam-event-mesh-design` | Event mesh patterns | Yes |
+
+**Impact on T61:** Our planned Agent Mesh skill (T61) overlaps significantly with these
+built-in skills. The built-in `sam-agent-design`, `sam-workflow-design`, and `sam-a2a-agent-design`
+already cover agent config, workflow YAML, HITL patterns, and A2A proxy setup.
+
+**What T61 should become:** Instead of duplicating built-in skills, T61 should:
+1. Document what's already built-in (this discovery)
+2. Fill gaps the built-in skills don't cover (evals, token budgets, `sam` CLI reference)
+3. Add a delegation layer: "for agent design → use built-in `sam-agent-design`"
+4. Focus on the CLI interaction patterns (`sam eval`, `sam config`, `sam task send`)
+
+**What T62 (SDD proposal) should note:** Solace already ships design skills inside the
+desktop app. The gap is that these are only available inside Agent Mesh's own AI builder,
+not exposed as Claude Code / Cursor / Copilot skills via the agent-plugins repo. Making
+them available as external skills would immediately close the DX gap we identified.
+
+### Suggestions for Solace (feed into T62)
+1. `sam cloud create-broker` command — wrap the REST API so developers don't need to discover it separately
+2. `sam cloud list-services` / `sam cloud get-connection` — same for connection details
+3. Consistent naming: `developer` as both type and class is confusing. Document the valid combinations clearly.
+4. Desktop installer should offer to add `sam` to PATH (or shell profile)
+5. **Publish built-in skills as external agent-plugins** — the `sam-agent-design`, `sam-workflow-design`,
+   etc. skills are excellent but locked inside the desktop app. Exporting them to SolaceProducts/agent-plugins
+   would give Claude Code / Cursor / Copilot users the same grounding. This is the biggest quick win.

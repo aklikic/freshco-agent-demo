@@ -1,0 +1,28 @@
+# Local Solace broker for development/demo fallback
+# Usage: docker compose up -d
+# Management UI: http://localhost:8080 (admin/admin)
+# MQTT: localhost:1883
+# SMF: localhost:55555
+
+services:
+  solace:
+    image: solace/solace-pubsub-standard:latest
+    container_name: freshco-solace
+    hostname: freshco-solace
+    ports:
+      - "8080:8080"   # SEMP management
+      - "55555:55555" # SMF
+      - "1883:1883"   # MQTT
+      - "8883:8883"   # MQTT TLS
+      - "8000:8000"   # REST
+      - "5672:5672"   # AMQP
+    environment:
+      - username_admin_globalaccesslevel=admin
+      - username_admin_password=admin
+      - system_scaling_maxconnectioncount=100
+    shm_size: 1g
+    ulimits:
+      core: -1
+      nofile:
+        soft: 2448
+        hard: 6592

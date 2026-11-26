@@ -1,0 +1,15 @@
+# Broker MCP server config for freshco-demo
+# See: https://github.com/SolaceProducts/solace-broker-mcp
+
+mcp_client_auth:
+  mode: disabled
+
+enable_write_tools: true
+
+brokers:
+  freshco-demo:
+    url: "https://mr-connection-cs19ck9bps5.messaging.solace.cloud:943"
+    auth:
+      mode: basic
+      username: "${SOLACE_SEMP_USERNAME}"
+      password: "${SOLACE_SEMP_PASSWORD}"
