@@ -30,6 +30,15 @@ spec:
         agent_name: impact-agent
         input:
           event: "{{workflow.input}}"
+        output_schema_override:
+          type: object
+          properties:
+            storeId: { type: string }
+            severity: { type: string, enum: ["low", "medium", "high"] }
+            atRiskSkus: { type: array, items: { type: object } }
+            safeSkus: { type: array }
+          required: ["severity", "atRiskSkus", "safeSkus"]
+        validation_max_retries: 2
 
       # Step 2: Route by severity
       - id: route_severity
@@ -50,7 +59,7 @@ spec:
         tool_name: log_message
         depends_on: [route_severity]
         input:
-          message: "Low severity — no transfer needed for store {{assess_impact.output.storeId}}"
+          message: "Low severity — no transfer needed for store {{workflow.input.storeId}}"
 
       # === MEDIUM path: propose → auto-approve → publish ===
       - id: propose_medium
@@ -59,14 +68,14 @@ spec:
         depends_on: [route_severity]
         input:
           at_risk_skus: "{{assess_impact.output.atRiskSkus}}"
-          store_id: "{{assess_impact.output.storeId}}"
+          store_id: "{{workflow.input.storeId}}"
 
       - id: publish_medium
         type: tool
         tool_name: transfer-tools__publish_transfer_requested
         depends_on: [propose_medium]
         input:
-          proposal: "{{propose_medium.output}}"
+          proposal_json: "{{propose_medium.output}}"
           severity: "medium"
           auto_approved: true
           approved_by: "system"
@@ -78,7 +87,7 @@ spec:
         depends_on: [route_severity]
         input:
           at_risk_skus: "{{assess_impact.output.atRiskSkus}}"
-          store_id: "{{assess_impact.output.storeId}}"
+          store_id: "{{workflow.input.storeId}}"
 
       - id: approve_transfer
         type: agent
@@ -87,13 +96,21 @@ spec:
         input:
           proposal: "{{propose_high.output}}"
           severity: "high"
+        output_schema_override:
+          type: object
+          properties:
+            decision: { type: string, enum: ["approved", "denied"] }
+            decidedBy: { type: string }
+            reason: { type: string }
+          required: ["decision", "decidedBy"]
+        validation_max_retries: 2
 
       - id: publish_high
         type: tool
         tool_name: transfer-tools__publish_transfer_requested
         depends_on: [approve_transfer]
         input:
-          proposal: "{{propose_high.output}}"
+          proposal_json: "{{propose_high.output}}"
           severity: "high"
           auto_approved: false
           approved_by: "{{approve_transfer.output.decidedBy}}"
