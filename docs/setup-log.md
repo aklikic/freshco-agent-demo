@@ -626,6 +626,22 @@ sam task send --insecure "Run the stockout-firefighter workflow with this event:
 - Use `--timeout 5m` for longer operations
 - The agent continues running in the platform even after CLI timeout
 
+**Entrypoint-triggered workflows run as `system:default`:**
+- Activities view in desktop app has "Show my sessions only" checked by default
+- Entrypoint-triggered workflows use `userID=system:default`, not `sam_dev_user`
+- Uncheck the filter to see event-driven workflow executions
+- `sam task send` workflows appear as `sam_dev_user` — different identity
+
+**`log_message` builtin not available in desktop STR:**
+- The `log_message` tool needs an STR binary that's not in the desktop app
+- Fix: replace `type: tool` log node with a `type: agent` node or remove it
+- Other builtins may also be unavailable in desktop — test before using
+
+**Workflow `input_schema` required for entrypoint JSON payloads:**
+- Without `input_schema`, the JSON payload goes to `workflow.input.text` as a string
+- With `input_schema` matching the payload fields, they're available as `workflow.input.storeId` etc.
+- This is critical for event-driven workflows — template refs like `{{workflow.input.storeId}}` only work with `input_schema`
+
 **Desktop app platform API ports:**
 - `localhost:8800` — platform API (declarative config, agents, workflows)
 - `localhost:8090` — unknown (returns 404 for /api/v2)
