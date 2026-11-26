@@ -642,6 +642,43 @@ sam task send --insecure "Run the stockout-firefighter workflow with this event:
 - With `input_schema` matching the payload fields, they're available as `workflow.input.storeId` etc.
 - This is critical for event-driven workflows — template refs like `{{workflow.input.storeId}}` only work with `input_schema`
 
+## Workflow error handling patterns (confirmed working)
+
+**Schema validation retries (`validation_max_retries`):**
+- Set on agent nodes via `output_schema_override` + `validation_max_retries: 2`
+- When LLM output doesn't match schema, Agent Mesh tells the LLM "output didn't match" and retries
+- After 1 + 2 retries = 3 attempts, the node fails
+
+**Transient failure retries (`retry_strategy`):**
+- Set per-node or at workflow level
+- Policies: `OnFailure` (agent error only), `OnError` (timeout/system only), `Always` (both)
+- Exponential backoff: `duration`, `factor`, `max_duration`
+- **Tool nodes NEVER retry** — by design, no retry contract for tools
+- Tool failures fail the workflow; entrypoint nack → broker redelivery is the retry path
+
+**Exit handlers (`on_exit`):**
+- `on_failure`: runs when any node fails (after retries exhausted)
+- `on_success`: runs on clean completion
+- `on_cancel`: runs on workflow cancellation
+- `always`: runs regardless
+- Exit handler nodes can read `{{workflow.error.message}}` and `{{workflow.status}}`
+- Use for audit logging, alerting, cleanup
+
+**Timeouts:**
+- `workflow_timeout: "5m"` — total workflow duration cap
+- `default_node_timeout: "2m"` — per-node timeout
+- Entrypoint `acknowledgmentPolicy.timeoutSeconds: 600` — total time before nack
+
+**Error chain:**
+```
+LLM returns bad schema → validation_max_retries (2 retries)
+  → still fails → retry_strategy (2-3 retries with backoff)
+    → still fails → on_exit.on_failure handler logs error
+      → workflow fails → entrypoint nacks message
+        → broker redelivers → workflow retries from scratch
+          → after max redeliveries → DMQ
+```
+
 ## Testing pyramid — lesson learned
 
 We built tools → agents → workflow → entrypoint and tested mostly E2E. This made debugging

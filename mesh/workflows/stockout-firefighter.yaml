@@ -1,6 +1,6 @@
 kind: workflow
 name: stockout-firefighter
-description: " FreshCo Stock-out Firefighter — event-triggered workflow that assesses truck delay impact, proposes store-to-store transfers, routes through approval, and publishes transfer commands."
+description: "FreshCo Stock-out Firefighter — event-triggered workflow that assesses truck delay impact, proposes store-to-store transfers, routes through approval, and publishes transfer commands."
 spec:
   appConfig:
     toolsets:
@@ -23,9 +23,29 @@ spec:
       Deterministic DAG workflow triggered by ShipmentDelayed events.
       1. ImpactAgent assesses stock-out risk and classifies severity
       2. Switch routes by severity: low → log, medium → auto-approve, high → human approval
-      3. ReplenishmentAgent (via A2A) proposes a transfer
+      3. ReplenishmentAgent proposes a transfer
       4. ApprovalAgent handles HITL approval (high only)
       5. Publish TransferRequested to WMS queue
+      Error handling: on_exit publishes workflow outcome for audit.
+      Retry: agent nodes retry up to 2 times on transient failures.
+
+    # Default retry for all agent nodes (transient failures)
+    retry_strategy:
+      limit: 2
+      retry_policy: "OnError"
+      backoff:
+        duration: "2s"
+        factor: 2.0
+        max_duration: "10s"
+
+    # Workflow-level timeout
+    workflow_timeout: "5m"
+    default_node_timeout: "2m"
+
+    # Exit handlers — always log outcome
+    on_exit:
+      on_failure: "handle_failure"
+      on_success: "handle_success"
 
     output_mapping:
       result:
@@ -33,6 +53,7 @@ spec:
           - "{{publish_medium.output}}"
           - "{{publish_high.output}}"
           - "{{log_low.output}}"
+          - "Workflow completed with no output"
 
     nodes:
       # Step 1: Assess impact
@@ -50,6 +71,12 @@ spec:
             safeSkus: { type: array }
           required: ["severity", "atRiskSkus", "safeSkus"]
         validation_max_retries: 2
+        retry_strategy:
+          limit: 3
+          retry_policy: "Always"
+          backoff:
+            duration: "2s"
+            factor: 2.0
 
       # Step 2: Route by severity
       - id: route_severity
@@ -64,7 +91,7 @@ spec:
             node: propose_high
         default: log_low
 
-      # === LOW path: log only (no-op — severity was low, nothing to do) ===
+      # === LOW path: log only ===
       - id: log_low
         type: agent
         agent_name: impact-agent
@@ -75,6 +102,7 @@ spec:
           type: object
           properties:
             message: { type: string }
+            severity: { type: string }
           required: ["message"]
 
       # === MEDIUM path: propose → auto-approve → publish ===
@@ -85,6 +113,9 @@ spec:
         input:
           at_risk_skus: "{{assess_impact.output.atRiskSkus}}"
           store_id: "{{workflow.input.storeId}}"
+        retry_strategy:
+          limit: 2
+          retry_policy: "Always"
 
       - id: publish_medium
         type: tool
@@ -104,6 +135,9 @@ spec:
         input:
           at_risk_skus: "{{assess_impact.output.atRiskSkus}}"
           store_id: "{{workflow.input.storeId}}"
+        retry_strategy:
+          limit: 2
+          retry_policy: "Always"
 
       - id: approve_transfer
         type: agent
@@ -130,3 +164,27 @@ spec:
           severity: "high"
           auto_approved: false
           approved_by: "{{approve_transfer.output.decidedBy}}"
+
+      # === Exit handlers ===
+      - id: handle_failure
+        type: agent
+        agent_name: impact-agent
+        input:
+          message: "Workflow FAILED for shipment {{workflow.input.shipmentId}} store {{workflow.input.storeId}}. Error: {{workflow.error.message}}. Manual review required."
+        output_schema_override:
+          type: object
+          properties:
+            message: { type: string }
+            action: { type: string }
+          required: ["message"]
+
+      - id: handle_success
+        type: agent
+        agent_name: impact-agent
+        input:
+          message: "Workflow COMPLETED for shipment {{workflow.input.shipmentId}} store {{workflow.input.storeId}}."
+        output_schema_override:
+          type: object
+          properties:
+            message: { type: string }
+          required: ["message"]

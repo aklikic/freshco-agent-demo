@@ -684,6 +684,11 @@ flowchart TD
 | Duplicate delivery | WMS deduplicates on transferId |
 | Poison message | After 3 redelivery attempts, move to dead-letter queue |
 | Timeout | Transfer requests expire after 10 minutes (stale proposals are dangerous) |
+| Agent schema validation failure | Agent retries up to 2 times with LLM feedback on schema mismatch |
+| Agent transient failure (timeout, rate limit) | Workflow retries agent node up to 3 times with exponential backoff |
+| Workflow failure | on_exit handler logs the failure with shipmentId/storeId for manual review |
+| Workflow timeout | 5-minute workflow timeout, 2-minute per-node timeout |
+| Tool node failure | No retry (by design) — tool errors fail the workflow; entrypoint nacks for redelivery |
 
 ## 11. Success criteria
 
