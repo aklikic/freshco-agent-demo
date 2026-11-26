@@ -307,7 +307,21 @@ flowchart TD
 - **Where:** Claude Code → verify flow in AM desktop workflow visualizer.
 - **Exit:** Workflow loads without errors. Visual in AM desktop matches expected DAG.
 
-### T47: End-to-end integration (depends on T46)
+### T46b: Event mesh entrypoint (depends on T46)
+- **Do:** Create an event mesh entrypoint that connects the Agent Mesh desktop app to the
+  Solace Cloud broker and triggers the workflow on incoming ShipmentDelayed events.
+  Config: `entrypoints/stockout-trigger.yaml` with:
+  - `broker_url`: cloud broker SMF endpoint (tcps://...)
+  - `existingQueueName: q.storeops.delays` (pre-provisioned queue from Phase 3)
+  - `targetWorkflowName: stockout-firefighter`
+  - `inputExpression: "input.payload:"` to pass the event payload as workflow input
+  - `acknowledgmentPolicy: on_completion` with timeout
+  Add `entrypoints` to manifest resources.
+- **Where:** Claude Code (declarative config YAML) → `sam config apply`
+- **Exit:** Truck simulator publishes ShipmentDelayed → event arrives in q.storeops.delays →
+  entrypoint triggers workflow → workflow runs end-to-end automatically.
+
+### T47: End-to-end integration (depends on T46b)
 - **Do:** Run the full flow: simulator → workflow → approval → WMS. Verify every step logs to
   `q.audit.all`. Test all 3 severity paths.
 - **Where:** CLI + AM desktop + Broker console.
