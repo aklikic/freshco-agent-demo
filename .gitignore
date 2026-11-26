@@ -1,0 +1,28 @@
+# Secrets
+.env
+*.key
+*.pem
+
+# Data
+*.db
+*.sqlite
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Demo recordings (too large for git)
+*.mp4
+*.mov
+docs/screenshots/
