@@ -12,7 +12,10 @@ dependencies = [
 ]
 
 [project.scripts]
-inventory-tools = "inventory_tools:cli"
+query-inventory = "inventory_tools:query_inventory_cli"
+query-sales-rates = "inventory_tools:query_sales_rates_cli"
+lookup-store-directory = "inventory_tools:lookup_store_directory_cli"
+query-store-inventory = "inventory_tools:query_store_inventory_cli"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/inventory_tools"]

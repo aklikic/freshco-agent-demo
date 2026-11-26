@@ -1,6 +1,18 @@
 version: 1
 tools:
-  inventory_tools:
+  query_inventory:
     runtime: python
-    executable: python/bin/inventory-tools
+    executable: python/bin/query-inventory
+    timeout_seconds: 60
+  query_sales_rates:
+    runtime: python
+    executable: python/bin/query-sales-rates
+    timeout_seconds: 60
+  lookup_store_directory:
+    runtime: python
+    executable: python/bin/lookup-store-directory
+    timeout_seconds: 60
+  query_store_inventory:
+    runtime: python
+    executable: python/bin/query-store-inventory
     timeout_seconds: 60

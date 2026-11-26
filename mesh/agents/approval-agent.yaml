@@ -1,6 +1,6 @@
 kind: agent
 name: approval-agent
-description: "Routes transfer proposals through role-based approval. Checks authority thresholds, presents HITL approval card, publishes TransferApproved or TransferDenied."
+description: " Routes transfer proposals through role-based approval. Checks authority thresholds, presents HITL approval card, publishes TransferApproved or TransferDenied."
 spec:
   systemPrompt: |
     You are the ApprovalAgent for FreshCo store transfers. You route transfer

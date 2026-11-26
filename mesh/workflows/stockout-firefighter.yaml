@@ -1,6 +1,6 @@
 kind: workflow
 name: stockout-firefighter
-description: "FreshCo Stock-out Firefighter — event-triggered workflow that assesses truck delay impact, proposes store-to-store transfers, routes through approval, and publishes transfer commands."
+description: " FreshCo Stock-out Firefighter — event-triggered workflow that assesses truck delay impact, proposes store-to-store transfers, routes through approval, and publishes transfer commands."
 spec:
   appConfig:
     toolsets:
@@ -63,7 +63,7 @@ spec:
 
       - id: publish_medium
         type: tool
-        tool_name: publish_transfer_requested
+        tool_name: transfer-tools__publish_transfer_requested
         depends_on: [propose_medium]
         input:
           proposal: "{{propose_medium.output}}"
@@ -90,7 +90,7 @@ spec:
 
       - id: publish_high
         type: tool
-        tool_name: publish_transfer_requested
+        tool_name: transfer-tools__publish_transfer_requested
         depends_on: [approve_transfer]
         input:
           proposal: "{{propose_high.output}}"

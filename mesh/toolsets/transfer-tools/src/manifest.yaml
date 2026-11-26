@@ -1,6 +1,18 @@
 version: 1
 tools:
-  transfer_tools:
+  check_approval_authority:
     runtime: python
-    executable: python/bin/transfer-tools
+    executable: python/bin/check-approval-authority
+    timeout_seconds: 60
+  submit_transfer:
+    runtime: python
+    executable: python/bin/submit-transfer
     timeout_seconds: 120
+  publish_transfer_requested:
+    runtime: python
+    executable: python/bin/publish-transfer-requested
+    timeout_seconds: 60
+  publish_decision:
+    runtime: python
+    executable: python/bin/publish-decision
+    timeout_seconds: 60

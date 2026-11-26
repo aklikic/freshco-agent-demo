@@ -445,7 +445,99 @@ Gotchas:
 - After fixing model apiBase: model OK
 - After scaffolding toolsets with `sam toolset init`: correct structure, needs tool rewrite
 
-### Status: tools need rewriting in sam-tool-sdk format
-Two options:
-A. Rewrite tools manually using the sam-tool-sdk pattern
-B. Use Agent Mesh AI builder (desktop app) to generate tools from spec
+### Additional toolset findings (during rewrite)
+
+**`provider_cli` requires a DynamicToolProvider class, not bare functions:**
+- `provider_cli(func1, func2)` → TypeError — takes 1 positional arg
+- `provider_cli(MyClass)` where `MyClass(DynamicToolProvider)` with `@DynamicToolProvider.register_tool` → only last tool registers (decorator registers on base class, not subclass)
+- **Working pattern:** use `@SubClass.register_tool` but subclass must be defined before decorator usage — chicken-and-egg problem
+
+**Simpler pattern that works: one `tool_cli` per tool, multiple entry points:**
+```python
+# __main__.py
+query_inventory_cli = tool_cli(query_inventory)
+query_sales_rates_cli = tool_cli(query_sales_rates)
+```
+```toml
+# pyproject.toml
+[project.scripts]
+query-inventory = "inventory_tools:query_inventory_cli"
+query-sales-rates = "inventory_tools:query_sales_rates_cli"
+```
+```yaml
+# manifest.yaml
+tools:
+  query_inventory:
+    runtime: python
+    executable: python/bin/query-inventory
+```
+Each tool gets its own `--schema` and invocation. STR discovers each independently.
+
+**`__init__.py` must re-export all cli entry points** — not just the default.
+
+**`build.sh` requires env vars:** `SAM_TOOL_TARGET_OS` and `SAM_TOOL_TARGET_ARCH` for manual builds. `sam config apply` sets these automatically.
+
+**Build output goes to `dist/python/`**, not `dist/darwin-arm64/python/` as I initially expected.
+
+**Toolset discovery must succeed before agents can deploy:**
+- `sam config apply` creates agents first, then tries to deploy them
+- If toolset discovery is `failed`, agent deploy is rejected with "tool package not ready"
+- Fix: clear STR cache (`rm -rf ~/Library/Application Support/sam/data/solace-agent-mesh/str-runtime/toolsets/<name>`) and re-apply
+- Once discovery is `ready`, touch agent YAML to trigger re-deploy
+
+**STR cache invalidation is manual:**
+- The STR caches toolset binaries in `~/Library/Application Support/sam/data/solace-agent-mesh/str-runtime/toolsets/`
+- Updating source and re-applying sometimes uses the stale cached binary
+- Safe fix: delete the STR toolset directory + `dist/` directory, then re-apply
+- `sam config apply` doesn't automatically clear the STR cache on toolset update
+
+**Discovery runs the default entry point, not per-tool executables:**
+- STR discovers tools by running `python/bin/<toolset-name> --schema`
+- This is the default entry point from `pyproject.toml`, not the individual tool executables
+- With multiple tools using separate `tool_cli` entry points, the default entry point must still work for discovery
+- Alternative: use `DynamicToolProvider` class with `provider_cli` for multi-tool (but `register_tool` decorator has subclass issues)
+
+**Working multi-tool pattern (confirmed):**
+```python
+# __main__.py — separate tool_cli per function
+query_inventory_cli = tool_cli(query_inventory)
+query_sales_rates_cli = tool_cli(query_sales_rates)
+cli = query_inventory_cli  # default for discovery
+```
+```toml
+# pyproject.toml — multiple entry points
+[project.scripts]
+query-inventory = "inventory_tools:query_inventory_cli"
+query-sales-rates = "inventory_tools:query_sales_rates_cli"
+```
+```yaml
+# manifest.yaml — one entry per tool
+tools:
+  query_inventory:
+    runtime: python
+    executable: python/bin/query-inventory
+```
+```python
+# __init__.py — must re-export ALL cli entry points
+from .__main__ import query_inventory_cli, query_sales_rates_cli
+cli = query_inventory_cli
+```
+
+**Agent deploy sequence:**
+1. `sam config apply` creates model → toolsets (upload + build + discovery) → agents → workflow
+2. Discovery must reach `ready` before agents referencing that toolset can deploy
+3. Workflow deploy requires all referenced toolsets to be `ready`
+4. If discovery times out, re-apply after STR processes the upload
+5. Successful deploy log: `* agent-name  deploy (deploy) completed`
+
+**Toolset tool names are prefixed in workflows:**
+- Toolset tools are registered as `<toolset-name>__<tool-name>` (double underscore)
+- e.g. `transfer-tools__publish_transfer_requested`, not `publish_transfer_requested`
+- Workflow `type: tool` nodes must use the prefixed name
+- Built-in tools (like `log_message`) are NOT prefixed
+- Error message helpfully lists all registered names
+
+**Desktop app platform API ports:**
+- `localhost:8800` — platform API (declarative config, agents, workflows)
+- `localhost:8090` — unknown (returns 404 for /api/v2)
+- `localhost:57056` — internal (non-HTTP protocol)

@@ -1,6 +1,6 @@
 kind: agent
 name: impact-agent
-description: "Assesses which SKUs will stock out before a delayed truck arrives. Queries inventory and sales rates, projects stock levels, classifies severity."
+description: " Assesses which SKUs will stock out before a delayed truck arrives. Queries inventory and sales rates, projects stock levels, classifies severity."
 spec:
   systemPrompt: |
     You are the ImpactAgent for FreshCo grocery stores. You assess the impact of

@@ -1,10 +1,14 @@
-"""FreshCo inventory tools — query stock levels, sales rates, and store directory."""
+"""FreshCo inventory tools — query stock levels, sales rates, and store directory.
+
+Each function is a separate tool, exposed via tool_cli. Multiple entry points
+are declared in pyproject.toml [project.scripts].
+"""
 
 import json
 import os
 import sqlite3
 
-from sam_tool_sdk import SandboxToolContextFacade, ToolResult, tool_cli, provider_cli
+from sam_tool_sdk import SandboxToolContextFacade, ToolResult, tool_cli
 
 DB_PATH = os.environ.get("FRESHCO_DB_PATH", os.path.join(
     os.path.dirname(__file__), "..", "..", "..", "..", "..", "..", "data", "freshco.db"
@@ -39,7 +43,7 @@ def query_inventory(store_id: str, skus: list[str], ctx: SandboxToolContextFacad
 
 
 def query_sales_rates(store_id: str, skus: list[str], hour_start: int, hour_end: int, ctx: SandboxToolContextFacade) -> ToolResult:
-    """Query average hourly sales rates for specific SKUs at a given store within a time window.
+    """Query average hourly sales rates for SKUs at a store within a time window.
 
     Args:
         store_id: The store ID to query (e.g. '042').
@@ -47,7 +51,7 @@ def query_sales_rates(store_id: str, skus: list[str], hour_start: int, hour_end:
         hour_start: Start hour inclusive (0-23).
         hour_end: End hour inclusive (0-23).
     """
-    ctx.send_status(f"querying sales rates for store {store_id}, hours {hour_start}-{hour_end}")
+    ctx.send_status(f"querying sales rates for store {store_id}")
     conn = _get_db()
     cur = conn.cursor()
     placeholders = ",".join("?" for _ in skus)
@@ -59,17 +63,12 @@ def query_sales_rates(store_id: str, skus: list[str], hour_start: int, hour_end:
     )
     rows = [dict(r) for r in cur.fetchall()]
     conn.close()
-
     totals = {}
     for row in rows:
         totals[row["sku"]] = totals.get(row["sku"], 0) + row["avg_units_sold"]
-
     return ToolResult.ok(json.dumps({
-        "store_id": store_id,
-        "hour_range": f"{hour_start}-{hour_end}",
-        "rates": rows,
-        "totals_by_sku": {k: round(v, 1) for k, v in totals.items()},
-        "count": len(rows),
+        "store_id": store_id, "hour_range": f"{hour_start}-{hour_end}",
+        "rates": rows, "totals_by_sku": {k: round(v, 1) for k, v in totals.items()},
     }))
 
 
@@ -90,11 +89,11 @@ def lookup_store_directory(from_store_id: str, ctx: SandboxToolContextFacade) ->
     )
     rows = [dict(r) for r in cur.fetchall()]
     conn.close()
-    return ToolResult.ok(json.dumps({"from_store_id": from_store_id, "nearby_stores": rows, "count": len(rows)}))
+    return ToolResult.ok(json.dumps({"from_store_id": from_store_id, "nearby_stores": rows}))
 
 
 def query_store_inventory(store_id: str, skus: list[str], ctx: SandboxToolContextFacade) -> ToolResult:
-    """Check stock at a candidate source store for specific SKUs, including available surplus.
+    """Check stock at a candidate source store for specific SKUs including surplus.
 
     Args:
         store_id: The candidate source store ID (e.g. '017').
@@ -112,10 +111,17 @@ def query_store_inventory(store_id: str, skus: list[str], ctx: SandboxToolContex
     )
     rows = [dict(r) for r in cur.fetchall()]
     conn.close()
-    return ToolResult.ok(json.dumps({"store_id": store_id, "items": rows, "count": len(rows)}))
+    return ToolResult.ok(json.dumps({"store_id": store_id, "items": rows}))
 
 
-cli = provider_cli(query_inventory, query_sales_rates, lookup_store_directory, query_store_inventory)
+# Individual CLIs for each tool — referenced by pyproject.toml [project.scripts]
+query_inventory_cli = tool_cli(query_inventory)
+query_sales_rates_cli = tool_cli(query_sales_rates)
+lookup_store_directory_cli = tool_cli(lookup_store_directory)
+query_store_inventory_cli = tool_cli(query_store_inventory)
+
+# Default entry point
+cli = query_inventory_cli
 
 if __name__ == "__main__":
     cli()

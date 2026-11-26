@@ -13,7 +13,10 @@ dependencies = [
 ]
 
 [project.scripts]
-transfer-tools = "transfer_tools:cli"
+check-approval-authority = "transfer_tools:check_approval_authority_cli"
+submit-transfer = "transfer_tools:submit_transfer_cli"
+publish-transfer-requested = "transfer_tools:publish_transfer_requested_cli"
+publish-decision = "transfer_tools:publish_decision_cli"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/transfer_tools"]

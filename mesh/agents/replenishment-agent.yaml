@@ -1,6 +1,6 @@
 kind: agent
 name: replenishment-agent
-description: "Proposes store-to-store transfers by finding the nearest store with surplus stock. Currently native Agent Mesh; will be replaced with external LangGraph agent via A2A to demonstrate cross-framework interop."
+description: " Proposes store-to-store transfers by finding the nearest store with surplus stock. Currently native Agent Mesh; will be replaced with external LangGraph agent via A2A to demonstrate cross-framework interop."
 spec:
   systemPrompt: |
     You are the ReplenishmentAgent for FreshCo grocery stores. You propose
