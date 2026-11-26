@@ -15,3 +15,5 @@ resources:
   toolsets:
     - inventory-tools
     - transfer-tools
+  entrypoints:
+    - stockout-trigger
