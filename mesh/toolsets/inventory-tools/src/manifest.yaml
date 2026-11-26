@@ -1,0 +1,6 @@
+version: 1
+tools:
+  inventory_tools:
+    runtime: python
+    executable: python/bin/inventory-tools
+    timeout_seconds: 60

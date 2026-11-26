@@ -45,15 +45,14 @@ flowchart TD
     subgraph P4["Phase 4 — Agents"]
         T41[T41: ImpactAgent]
         T42[T42: Decision node]
-        T43[T43: ReplenishmentAgent LangGraph]
-        T44[T44: A2A proxy config]
+        T43[T43: ReplenishmentAgent native]
+        T44[T44: LangGraph + A2A swap]
         T45[T45: ApprovalAgent + HITL]
         T46[T46: Workflow DAG]
         T47[T47: End-to-end integration]
         T41 --> T42
         T42 --> T46
-        T43 --> T44
-        T44 --> T46
+        T43 --> T46
         T45 --> T46
         T46 --> T47
     end
@@ -266,20 +265,22 @@ flowchart TD
 - **Exit:** Test all 3 severity levels with crafted inputs. Medium skips ApprovalAgent. High
   triggers HITL.
 
-### T43: ReplenishmentAgent in LangGraph (parallel with T41, T42)
-- **Do:** Create `agents/replenishment/` with a LangGraph agent (Python). Given at-risk SKUs +
-  store directory, finds the nearest store with surplus and proposes a transfer. Output matches
-  spec.md section 7.3. Runs locally — it's in the repo, not an external service.
+### T43: ReplenishmentAgent — native first (parallel with T41, T42)
+- **Do:** Create ReplenishmentAgent as a native Agent Mesh agent with the inventory-tools
+  toolset (lookup_store_directory, query_store_inventory). Given at-risk SKUs + store directory,
+  finds the nearest store with surplus and proposes a transfer. Output matches spec.md section 7.3.
 - **Where:** Claude Code.
-- **Exit:** Agent running standalone. Given demo at-risk SKUs → proposes transfer from store 017
+- **Exit:** Agent running in Agent Mesh. Given demo at-risk SKUs → proposes transfer from store 017
   with correct quantities and cost.
 
-### T44: A2A proxy config (depends on T43)
-- **Do:** Configure A2A proxy in Agent Mesh to connect to the LangGraph ReplenishmentAgent.
-  Verify the agent card is published and discoverable.
-- **Where:** Claude Code (YAML config) → verify in AM desktop.
-- **Exit:** Agent Mesh can call ReplenishmentAgent via A2A. Note in gap tracker if A2A proxy
-  setup requires the AM desktop UI.
+### T44: ReplenishmentAgent — LangGraph + A2A swap (deferred)
+- **Do:** Re-implement ReplenishmentAgent in LangGraph (Python), expose via A2A, connect through
+  A2A proxy. The native agent from T43 is replaced — same behavior, different framework.
+  This demonstrates cross-framework interop (demo point #3).
+- **Where:** Claude Code (LangGraph agent) + AM desktop (A2A proxy config — not a declarative kind).
+- **Exit:** Workflow calls ReplenishmentAgent via A2A proxy instead of native agent. Same output.
+- **Note:** A2A proxy is not a declarative config kind — must be managed via UI or REST API.
+  Logged as DX observation.
 
 ### T45: ApprovalAgent + HITL (parallel with T43)
 - **Do:** Create ApprovalAgent with three tools:

@@ -1,0 +1,8 @@
+kind: model
+name: gemini-pro
+description: "Gemini 2.5 Pro — frontier model for the FreshCo demo."
+spec:
+  modelType: chat
+  provider: google-gemini
+  modelName: gemini-2.5-pro
+  apiBase: https://generativelanguage.googleapis.com/v1beta

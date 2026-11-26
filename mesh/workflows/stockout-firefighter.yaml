@@ -1,0 +1,99 @@
+kind: workflow
+name: stockout-firefighter
+description: "FreshCo Stock-out Firefighter — event-triggered workflow that assesses truck delay impact, proposes store-to-store transfers, routes through approval, and publishes transfer commands."
+spec:
+  appConfig:
+    toolsets:
+      - transfer-tools
+    tools:
+      - tool_type: builtin
+        tool_name: log_message
+    description: |
+      Deterministic DAG workflow triggered by ShipmentDelayed events.
+      1. ImpactAgent assesses stock-out risk and classifies severity
+      2. Switch routes by severity: low → log, medium → auto-approve, high → human approval
+      3. ReplenishmentAgent (via A2A) proposes a transfer
+      4. ApprovalAgent handles HITL approval (high only)
+      5. Publish TransferRequested to WMS queue
+
+    output_mapping:
+      result:
+        coalesce:
+          - "{{publish_medium.output}}"
+          - "{{publish_high.output}}"
+          - "{{log_low.output}}"
+
+    nodes:
+      # Step 1: Assess impact
+      - id: assess_impact
+        type: agent
+        agent_name: impact-agent
+        input:
+          event: "{{workflow.input}}"
+
+      # Step 2: Route by severity
+      - id: route_severity
+        type: switch
+        depends_on: [assess_impact]
+        cases:
+          - condition: "'{{assess_impact.output.severity}}' == 'low'"
+            node: log_low
+          - condition: "'{{assess_impact.output.severity}}' == 'medium'"
+            node: propose_medium
+          - condition: "'{{assess_impact.output.severity}}' == 'high'"
+            node: propose_high
+        default: log_low
+
+      # === LOW path: log only ===
+      - id: log_low
+        type: tool
+        tool_name: log_message
+        depends_on: [route_severity]
+        input:
+          message: "Low severity — no transfer needed for store {{assess_impact.output.storeId}}"
+
+      # === MEDIUM path: propose → auto-approve → publish ===
+      - id: propose_medium
+        type: agent
+        agent_name: replenishment-agent
+        depends_on: [route_severity]
+        input:
+          at_risk_skus: "{{assess_impact.output.atRiskSkus}}"
+          store_id: "{{assess_impact.output.storeId}}"
+
+      - id: publish_medium
+        type: tool
+        tool_name: publish_transfer_requested
+        depends_on: [propose_medium]
+        input:
+          proposal: "{{propose_medium.output}}"
+          severity: "medium"
+          auto_approved: true
+          approved_by: "system"
+
+      # === HIGH path: propose → approve (HITL) → publish ===
+      - id: propose_high
+        type: agent
+        agent_name: replenishment-agent
+        depends_on: [route_severity]
+        input:
+          at_risk_skus: "{{assess_impact.output.atRiskSkus}}"
+          store_id: "{{assess_impact.output.storeId}}"
+
+      - id: approve_transfer
+        type: agent
+        agent_name: approval-agent
+        depends_on: [propose_high]
+        input:
+          proposal: "{{propose_high.output}}"
+          severity: "high"
+
+      - id: publish_high
+        type: tool
+        tool_name: publish_transfer_requested
+        depends_on: [approve_transfer]
+        input:
+          proposal: "{{propose_high.output}}"
+          severity: "high"
+          auto_approved: false
+          approved_by: "{{approve_transfer.output.decidedBy}}"

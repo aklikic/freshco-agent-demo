@@ -104,10 +104,12 @@ We implement a custom `approval_router` tool that checks transfer cost against t
 before presenting the HITL card. Be transparent in the demo: this is custom logic on top of
 built-in primitives.
 
-### D4: ReplenishmentAgent in LangGraph via A2A
-Deliberately built in a different framework to prove Agent Mesh is a hub across frameworks.
-Connected via the A2A proxy — the mesh governs it at the edge (token tracking, audit) but
-cannot trace internal tool calls.
+### D4: ReplenishmentAgent — native first, LangGraph swap later
+Built first as a native Agent Mesh agent (same toolset as ImpactAgent) to get the
+end-to-end flow working. Then re-implemented in LangGraph and connected via A2A proxy
+to demonstrate cross-framework interop. The swap proves Agent Mesh is a hub: same workflow,
+different agent runtime, identical behavior. The A2A version is governed at the edge
+(token tracking, audit) but cannot trace internal tool calls.
 
 ### D5: Partitioned queue for WMS
 `q.wms.transfers` is partitioned by `storeId`. This guarantees ordering per store while allowing

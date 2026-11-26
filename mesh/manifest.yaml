@@ -1,0 +1,17 @@
+kind: manifest
+name: freshco-stockout-firefighter
+description: "FreshCo Stock-out Firefighter — event-driven agent workflow for truck delay response."
+target:
+  url: http://localhost:8800
+resources:
+  models:
+    - gemini-pro
+  agents:
+    - impact-agent
+    - replenishment-agent
+    - approval-agent
+  workflows:
+    - stockout-firefighter
+  toolsets:
+    - inventory-tools
+    - transfer-tools

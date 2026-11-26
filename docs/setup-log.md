@@ -263,6 +263,189 @@ them available as external skills would immediately close the DX gap we identifi
    tool calls a deprecated endpoint (removed Jan 2026). The replacement
    (`/exports/asyncAPI`) isn't exposed in the MCP server. Had to generate AsyncAPI specs
    locally from event/schema data (`scripts/generate-asyncapi.py`). Another EP MCP gap.
-6. **Publish built-in skills as external agent-plugins** — the `sam-agent-design`, `sam-workflow-design`,
+6. **AsyncAPI export endpoint removed from EP MCP** — the `getAsyncApiForApplicationVersion`
+   tool calls a deprecated endpoint (removed Jan 2026). The replacement
+   (`/exports/asyncAPI`) isn't exposed in the MCP server. Had to generate AsyncAPI specs
+   locally from event/schema data (`scripts/generate-asyncapi.py`).
+7. **`sam config plan/apply` toolset discovery expects `sam-tool-sdk` Python packaging** —
+   raw `.py` files with custom `invoke()` functions don't work. Toolsets require:
+   - `pyproject.toml` with `sam-tool-sdk` dependency
+   - Python functions decorated with `tool_cli` from `sam_tool_sdk`
+   - `build.sh` to install deps into the toolset
+   - `manifest.yaml` declaring each tool's runtime and executable
+   Scaffold with: `sam toolset init <name> --lang python`
+   This was not obvious from the docs — the declarative config guide shows the directory
+   layout but not the Python tool authoring contract. The scaffold command is the best
+   way to discover the correct structure.
+8. **Model config requires `apiBase`** — the model YAML needs `apiBase` for Gemini
+   (e.g. `https://generativelanguage.googleapis.com/v1beta`). The `sam config schema example model`
+   doesn't show this required field.
+9. **A2A proxy is not a declarative config kind** — external agents must be managed via UI or
+   REST API (`/api/v2/platform/remoteAgents`), not `sam config`. This means you can't fully
+   manage the mesh as code — the cross-framework interop piece requires the desktop app.
+10. **Publish built-in skills as external agent-plugins** — the `sam-agent-design`, `sam-workflow-design`,
    etc. skills are excellent but locked inside the desktop app. Exporting them to SolaceProducts/agent-plugins
    would give Claude Code / Cursor / Copilot users the same grounding. This is the biggest quick win.
+
+## Phase 4 — Agent & workflow config (detailed log)
+
+### Declarative config repo structure (discovered)
+```
+mesh/                          # config repo root
+├── manifest.yaml              # required: name, target.url, resources
+├── models/
+│   └── gemini-pro.yaml        # kind: model, spec.provider, spec.modelName, spec.apiBase
+├── agents/
+│   └── impact-agent.yaml      # kind: agent, spec.systemPrompt, spec.modelProvider, spec.toolsets
+├── workflows/
+│   └── stockout-firefighter.yaml  # kind: workflow, spec.appConfig.nodes/tools/toolsets
+└── toolsets/
+    ├── inventory-tools.yaml   # kind: toolset metadata header
+    └── inventory-tools/
+        └── src/               # scaffolded by `sam toolset init`
+            ├── pyproject.toml # depends on sam-tool-sdk
+            ├── build.sh       # installs deps
+            ├── manifest.yaml  # declares tools, runtime, executable
+            └── src/inventory_tools/
+                ├── __init__.py
+                └── __main__.py  # tool functions using @tool_cli
+```
+
+### Key commands discovered
+```bash
+# Scaffold config repo layout
+sam config schema layout
+
+# Get example config for any kind
+sam config schema example agent
+sam config schema example workflow
+sam config schema example toolset
+
+# Get full field reference
+sam config schema show workflow
+sam config schema show agent
+sam config schema manifest
+
+# Scaffold a Python toolset with correct structure
+sam toolset init <name> --lang python [path]
+# → creates .yaml metadata + src/ with pyproject.toml, build.sh, manifest.yaml, scaffold code
+
+# Plan (dry run) — validates everything
+sam config plan                     # auto-detects manifest.yaml in cwd
+sam config plan -m path/to/manifest.yaml
+
+# Apply — creates/updates/deploys
+sam config apply
+
+# Desktop app platform URL
+http://localhost:8800              # the declarative config API endpoint
+```
+
+### Manifest structure (correct format)
+```yaml
+kind: manifest
+name: freshco-stockout-firefighter
+target:
+  url: http://localhost:8800       # desktop app platform API
+resources:                         # NOT under "platform:" — that's for settings
+  models:
+    - gemini-pro
+  agents:
+    - impact-agent
+  workflows:
+    - stockout-firefighter
+  toolsets:
+    - inventory-tools
+```
+Gotchas:
+- `resources:` not `platform:` for resource lists
+- `target.url` required — desktop app serves on port 8800
+- Model requires `apiBase` field (not shown in `sam config schema example model`)
+
+### Agent config pattern
+```yaml
+kind: agent
+name: impact-agent
+description: "Min 10 chars"
+spec:
+  systemPrompt: |
+    Five-section instruction: role, expertise, behavior, constraints, skills
+  modelProvider:
+    - gemini-pro           # must match a configured model name
+  toolsets:
+    - inventory-tools      # references toolset by name
+```
+
+### Workflow config pattern
+```yaml
+kind: workflow
+name: stockout-firefighter
+description: "Min 10 chars"
+spec:
+  appConfig:               # everything workflow-specific lives here
+    toolsets:              # toolsets go INSIDE appConfig, not at spec level
+      - transfer-tools
+    tools:                 # individual tool declarations also inside appConfig
+      - tool_type: builtin
+        tool_name: log_message
+    nodes:
+      - id: assess_impact
+        type: agent
+        agent_name: impact-agent
+        input:
+          event: "{{workflow.input}}"
+      - id: route
+        type: switch
+        depends_on: [assess_impact]
+        cases:
+          - condition: "'{{assess_impact.output.severity}}' == 'high'"
+            node: high_path
+        default: low_path
+    output_mapping:
+      result:
+        coalesce:
+          - "{{high_path.output}}"
+          - "{{low_path.output}}"
+```
+Gotchas:
+- `tools:` and `toolsets:` go inside `appConfig:`, not `spec:`
+- Switch target nodes must include switch node in `depends_on`
+- Use `coalesce` in `output_mapping` after a switch
+
+### Python toolset pattern (sam-tool-sdk)
+```python
+# src/inventory_tools/__main__.py
+from sam_tool_sdk import SandboxToolContextFacade, ToolResult, tool_cli
+
+def query_inventory(store_id: str, skus: list[str], ctx: SandboxToolContextFacade) -> ToolResult:
+    """Query current stock for SKUs at a store.
+    Args:
+        store_id: Store ID (e.g. '042')
+        skus: List of SKU codes
+    """
+    # ... SQL query logic ...
+    return ToolResult.ok(json.dumps(result))
+
+cli = tool_cli(query_inventory)
+if __name__ == "__main__":
+    cli()
+```
+Gotchas:
+- Must use `sam_tool_sdk` — raw Python files with `invoke()` don't work
+- `SandboxToolContextFacade` parameter is injected at runtime, excluded from schema
+- Type annotations → JSON Schema (reflected by SDK)
+- Docstring Args section → parameter descriptions for LLM
+- Build step required: `./build.sh` or `sam config apply` builds automatically
+
+### `sam config apply` results (first attempt)
+- Model created but failed: `apiBase` required for Gemini
+- Toolsets created but discovery failed: raw .py files not executable as binaries
+- Agents created but failed: model dependency not met
+- Workflow created but deploy failed: toolset not ready
+- After fixing model apiBase: model OK
+- After scaffolding toolsets with `sam toolset init`: correct structure, needs tool rewrite
+
+### Status: tools need rewriting in sam-tool-sdk format
+Two options:
+A. Rewrite tools manually using the sam-tool-sdk pattern
+B. Use Agent Mesh AI builder (desktop app) to generate tools from spec
