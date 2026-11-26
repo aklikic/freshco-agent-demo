@@ -537,6 +537,27 @@ cli = query_inventory_cli
 - Built-in tools (like `log_message`) are NOT prefixed
 - Error message helpfully lists all registered names
 
+**Model API key must be configured in the platform, not just .env:**
+- Declarative config model with `authConfig.api_key: ${GEMINI_API_KEY}` requires the env var at `sam config apply` time
+- Alternatively, configure the API key manually in the Agent Mesh desktop app Models UI
+- The UI-configured key is stored server-side (redacted via API) and survives re-applies
+- Our approach: configured gemini-pro API key manually in the desktop app Models UI
+
+**Manual steps performed by user (not automated):**
+- Created Solace Cloud account (browser)
+- Created 4+ API tokens (browser — recurring due to invalidation)
+- Configured Gemini API key in Agent Mesh desktop app Models UI
+- Verified agents visible in desktop app
+
+**End-to-end test: workflow invoke via orchestrator**
+```bash
+sam task send --insecure "Run the stockout-firefighter workflow with this event: {...}"
+```
+- First attempt: failed — GEMINI_API_KEY not set (model authConfig was empty)
+- After manual API key config in UI: "Agent reported error" at assess_impact node
+- Likely cause: STR sandbox can't access SQLite DB file (FRESHCO_DB_PATH not in STR env, or file path not accessible from sandbox)
+- The STR runs tools in an isolated process — needs env vars and file access configured
+
 **Desktop app platform API ports:**
 - `localhost:8800` — platform API (declarative config, agents, workflows)
 - `localhost:8090` — unknown (returns 404 for /api/v2)

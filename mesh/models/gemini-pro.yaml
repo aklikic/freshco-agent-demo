@@ -6,3 +6,5 @@ spec:
   provider: google-gemini
   modelName: gemini-2.5-pro
   apiBase: https://generativelanguage.googleapis.com/v1beta
+  authConfig:
+    api_key: ${GEMINI_API_KEY}
