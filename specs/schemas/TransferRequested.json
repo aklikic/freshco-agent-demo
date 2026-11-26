@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TransferRequested",
+  "type": "object",
+  "required": ["transferId", "storeId", "country", "sourceStoreId", "reason", "triggerShipmentId", "items", "totalCost", "severity", "approvedBy", "approvedAt", "autoApproved", "timestamp"],
+  "properties": {
+    "transferId": { "type": "string" },
+    "storeId": { "type": "string" },
+    "country": { "type": "string" },
+    "sourceStoreId": { "type": "string" },
+    "reason": { "type": "string" },
+    "triggerShipmentId": { "type": "string" },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sku", "productName", "quantity", "unitCost"],
+        "properties": {
+          "sku": { "type": "string" },
+          "productName": { "type": "string" },
+          "quantity": { "type": "integer", "minimum": 1 },
+          "unitCost": { "type": "number" }
+        }
+      }
+    },
+    "totalCost": { "type": "number" },
+    "severity": { "type": "string", "enum": ["medium", "high"] },
+    "approvedBy": { "type": "string" },
+    "approvedAt": { "type": "string", "format": "date-time" },
+    "autoApproved": { "type": "boolean" },
+    "timestamp": { "type": "string", "format": "date-time" }
+  }
+}

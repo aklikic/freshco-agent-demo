@@ -1,0 +1,126 @@
+asyncapi: 2.5.0
+info:
+  title: WMS
+  version: 1.0.0
+  description: Warehouse Management System consumer — part of FreshCo Store Ops
+channels:
+  store/transfer/completed/{country}/{storeId}/{transferId}:
+    publish:
+      operationId: publishTransferCompleted
+      summary: WMS acknowledgement after processing
+      message:
+        $ref: '#/components/messages/TransferCompleted'
+  store/transfer/requested/{country}/{storeId}/{transferId}:
+    subscribe:
+      operationId: subscribeTransferRequested
+      summary: Command to WMS to execute the transfer
+      message:
+        $ref: '#/components/messages/TransferRequested'
+components:
+  messages:
+    TransferCompleted:
+      name: TransferCompleted
+      title: TransferCompleted
+      summary: WMS acknowledgement after processing
+      contentType: application/json
+      payload:
+        title: TransferCompleted
+        type: object
+        required:
+        - transferId
+        - storeId
+        - country
+        - sourceStoreId
+        - status
+        - completedAt
+        - timestamp
+        properties:
+          transferId:
+            type: string
+          storeId:
+            type: string
+          country:
+            type: string
+          sourceStoreId:
+            type: string
+          status:
+            type: string
+            enum:
+            - completed
+          completedAt:
+            type: string
+            format: date-time
+          timestamp:
+            type: string
+            format: date-time
+    TransferRequested:
+      name: TransferRequested
+      title: TransferRequested
+      summary: Command to WMS to execute the transfer
+      contentType: application/json
+      payload:
+        title: TransferRequested
+        type: object
+        required:
+        - transferId
+        - storeId
+        - country
+        - sourceStoreId
+        - reason
+        - triggerShipmentId
+        - items
+        - totalCost
+        - severity
+        - approvedBy
+        - approvedAt
+        - autoApproved
+        - timestamp
+        properties:
+          transferId:
+            type: string
+          storeId:
+            type: string
+          country:
+            type: string
+          sourceStoreId:
+            type: string
+          reason:
+            type: string
+          triggerShipmentId:
+            type: string
+          items:
+            type: array
+            items:
+              type: object
+              required:
+              - sku
+              - productName
+              - quantity
+              - unitCost
+              properties:
+                sku:
+                  type: string
+                productName:
+                  type: string
+                quantity:
+                  type: integer
+                  minimum: 1
+                unitCost:
+                  type: number
+          totalCost:
+            type: number
+          severity:
+            type: string
+            enum:
+            - medium
+            - high
+          approvedBy:
+            type: string
+          approvedAt:
+            type: string
+            format: date-time
+          autoApproved:
+            type: boolean
+          timestamp:
+            type: string
+            format: date-time

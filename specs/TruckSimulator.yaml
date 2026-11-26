@@ -1,0 +1,54 @@
+asyncapi: 2.5.0
+info:
+  title: TruckSimulator
+  version: 1.0.0
+  description: MQTT truck delay simulator — part of FreshCo Store Ops
+channels:
+  logistics/shipment/delayed/{country}/{storeId}/{shipmentId}:
+    publish:
+      operationId: publishShipmentDelayed
+      summary: Truck delay detected by logistics system
+      message:
+        $ref: '#/components/messages/ShipmentDelayed'
+components:
+  messages:
+    ShipmentDelayed:
+      name: ShipmentDelayed
+      title: ShipmentDelayed
+      summary: Truck delay detected by logistics system
+      contentType: application/json
+      payload:
+        title: ShipmentDelayed
+        type: object
+        required:
+        - shipmentId
+        - storeId
+        - country
+        - originalEta
+        - revisedEta
+        - delayMinutes
+        - skusOnBoard
+        - timestamp
+        properties:
+          shipmentId:
+            type: string
+          storeId:
+            type: string
+          country:
+            type: string
+          originalEta:
+            type: string
+            format: date-time
+          revisedEta:
+            type: string
+            format: date-time
+          delayMinutes:
+            type: integer
+            minimum: 1
+          skusOnBoard:
+            type: array
+            items:
+              type: string
+          timestamp:
+            type: string
+            format: date-time

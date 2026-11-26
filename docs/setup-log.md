@@ -251,6 +251,18 @@ them available as external skills would immediately close the DX gap we identifi
 2. `sam cloud list-services` / `sam cloud get-connection` — same for connection details
 3. Consistent naming: `developer` as both type and class is confusing. Document the valid combinations clearly.
 4. Desktop installer should offer to add `sam` to PATH (or shell profile)
-5. **Publish built-in skills as external agent-plugins** — the `sam-agent-design`, `sam-workflow-design`,
+5. **Token invalidation is org-level, not token-level** — the "permissions have changed"
+   (4000_215) error happened 4 times. Root cause: when the EP MCP server (stdio process)
+   holds an active session, curl calls with a **different token** get rejected too. It's
+   not per-token — it's per-org session exclusivity. Fix: use separate tokens for EP MCP
+   and REST API (`SOLACE_EP_TOKEN` + `SOLACE_CLOUD_TOKEN`), and use a wrapper script
+   (`scripts/ep-mcp.sh`) that sources `.env` so tokens are managed in one place.
+   Even with separate tokens, concurrent sessions may still conflict. This is the single
+   most disruptive DX issue.
+6. **AsyncAPI export endpoint removed from EP MCP** — the `getAsyncApiForApplicationVersion`
+   tool calls a deprecated endpoint (removed Jan 2026). The replacement
+   (`/exports/asyncAPI`) isn't exposed in the MCP server. Had to generate AsyncAPI specs
+   locally from event/schema data (`scripts/generate-asyncapi.py`). Another EP MCP gap.
+6. **Publish built-in skills as external agent-plugins** — the `sam-agent-design`, `sam-workflow-design`,
    etc. skills are excellent but locked inside the desktop app. Exporting them to SolaceProducts/agent-plugins
    would give Claude Code / Cursor / Copilot users the same grounding. This is the biggest quick win.

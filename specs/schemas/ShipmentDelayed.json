@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ShipmentDelayed",
+  "type": "object",
+  "required": ["shipmentId", "storeId", "country", "originalEta", "revisedEta", "delayMinutes", "skusOnBoard", "timestamp"],
+  "properties": {
+    "shipmentId": { "type": "string" },
+    "storeId": { "type": "string" },
+    "country": { "type": "string" },
+    "originalEta": { "type": "string", "format": "date-time" },
+    "revisedEta": { "type": "string", "format": "date-time" },
+    "delayMinutes": { "type": "integer", "minimum": 1 },
+    "skusOnBoard": { "type": "array", "items": { "type": "string" } },
+    "timestamp": { "type": "string", "format": "date-time" }
+  }
+}

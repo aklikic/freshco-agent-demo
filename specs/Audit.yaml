@@ -1,0 +1,279 @@
+asyncapi: 2.5.0
+info:
+  title: Audit
+  version: 1.0.0
+  description: Compliance audit log — part of FreshCo Store Ops
+channels:
+  logistics/shipment/delayed/{country}/{storeId}/{shipmentId}:
+    subscribe:
+      operationId: subscribeShipmentDelayed
+      summary: Truck delay detected by logistics system
+      message:
+        $ref: '#/components/messages/ShipmentDelayed'
+  store/transfer/approved/{country}/{storeId}/{transferId}:
+    subscribe:
+      operationId: subscribeTransferApproved
+      summary: Transfer approved by human or auto-approved by system
+      message:
+        $ref: '#/components/messages/TransferApproved'
+  store/transfer/denied/{country}/{storeId}/{transferId}:
+    subscribe:
+      operationId: subscribeTransferDenied
+      summary: Transfer denied by human
+      message:
+        $ref: '#/components/messages/TransferDenied'
+  store/transfer/requested/{country}/{storeId}/{transferId}:
+    subscribe:
+      operationId: subscribeTransferRequested
+      summary: Command to WMS to execute the transfer
+      message:
+        $ref: '#/components/messages/TransferRequested'
+  store/transfer/completed/{country}/{storeId}/{transferId}:
+    subscribe:
+      operationId: subscribeTransferCompleted
+      summary: WMS acknowledgement after processing
+      message:
+        $ref: '#/components/messages/TransferCompleted'
+components:
+  messages:
+    ShipmentDelayed:
+      name: ShipmentDelayed
+      title: ShipmentDelayed
+      summary: Truck delay detected by logistics system
+      contentType: application/json
+      payload:
+        title: ShipmentDelayed
+        type: object
+        required:
+        - shipmentId
+        - storeId
+        - country
+        - originalEta
+        - revisedEta
+        - delayMinutes
+        - skusOnBoard
+        - timestamp
+        properties:
+          shipmentId:
+            type: string
+          storeId:
+            type: string
+          country:
+            type: string
+          originalEta:
+            type: string
+            format: date-time
+          revisedEta:
+            type: string
+            format: date-time
+          delayMinutes:
+            type: integer
+            minimum: 1
+          skusOnBoard:
+            type: array
+            items:
+              type: string
+          timestamp:
+            type: string
+            format: date-time
+    TransferApproved:
+      name: TransferApproved
+      title: TransferApproved
+      summary: Transfer approved by human or auto-approved by system
+      contentType: application/json
+      payload:
+        title: TransferApproved
+        type: object
+        required:
+        - transferId
+        - shipmentId
+        - storeId
+        - country
+        - sourceStoreId
+        - totalCost
+        - severity
+        - approvedBy
+        - approvedAt
+        - autoApproved
+        - timestamp
+        properties:
+          transferId:
+            type: string
+          shipmentId:
+            type: string
+          storeId:
+            type: string
+          country:
+            type: string
+          sourceStoreId:
+            type: string
+          totalCost:
+            type: number
+          severity:
+            type: string
+            enum:
+            - medium
+            - high
+          approvedBy:
+            type: string
+          approvedAt:
+            type: string
+            format: date-time
+          autoApproved:
+            type: boolean
+          timestamp:
+            type: string
+            format: date-time
+    TransferCompleted:
+      name: TransferCompleted
+      title: TransferCompleted
+      summary: WMS acknowledgement after processing
+      contentType: application/json
+      payload:
+        title: TransferCompleted
+        type: object
+        required:
+        - transferId
+        - storeId
+        - country
+        - sourceStoreId
+        - status
+        - completedAt
+        - timestamp
+        properties:
+          transferId:
+            type: string
+          storeId:
+            type: string
+          country:
+            type: string
+          sourceStoreId:
+            type: string
+          status:
+            type: string
+            enum:
+            - completed
+          completedAt:
+            type: string
+            format: date-time
+          timestamp:
+            type: string
+            format: date-time
+    TransferDenied:
+      name: TransferDenied
+      title: TransferDenied
+      summary: Transfer denied by human
+      contentType: application/json
+      payload:
+        title: TransferDenied
+        type: object
+        required:
+        - transferId
+        - shipmentId
+        - storeId
+        - country
+        - sourceStoreId
+        - totalCost
+        - severity
+        - deniedBy
+        - deniedAt
+        - reason
+        - timestamp
+        properties:
+          transferId:
+            type: string
+          shipmentId:
+            type: string
+          storeId:
+            type: string
+          country:
+            type: string
+          sourceStoreId:
+            type: string
+          totalCost:
+            type: number
+          severity:
+            type: string
+            enum:
+            - high
+          deniedBy:
+            type: string
+          deniedAt:
+            type: string
+            format: date-time
+          reason:
+            type: string
+          timestamp:
+            type: string
+            format: date-time
+    TransferRequested:
+      name: TransferRequested
+      title: TransferRequested
+      summary: Command to WMS to execute the transfer
+      contentType: application/json
+      payload:
+        title: TransferRequested
+        type: object
+        required:
+        - transferId
+        - storeId
+        - country
+        - sourceStoreId
+        - reason
+        - triggerShipmentId
+        - items
+        - totalCost
+        - severity
+        - approvedBy
+        - approvedAt
+        - autoApproved
+        - timestamp
+        properties:
+          transferId:
+            type: string
+          storeId:
+            type: string
+          country:
+            type: string
+          sourceStoreId:
+            type: string
+          reason:
+            type: string
+          triggerShipmentId:
+            type: string
+          items:
+            type: array
+            items:
+              type: object
+              required:
+              - sku
+              - productName
+              - quantity
+              - unitCost
+              properties:
+                sku:
+                  type: string
+                productName:
+                  type: string
+                quantity:
+                  type: integer
+                  minimum: 1
+                unitCost:
+                  type: number
+          totalCost:
+            type: number
+          severity:
+            type: string
+            enum:
+            - medium
+            - high
+          approvedBy:
+            type: string
+          approvedAt:
+            type: string
+            format: date-time
+          autoApproved:
+            type: boolean
+          timestamp:
+            type: string
+            format: date-time

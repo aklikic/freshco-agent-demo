@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TransferApproved",
+  "type": "object",
+  "required": ["transferId", "shipmentId", "storeId", "country", "sourceStoreId", "totalCost", "severity", "approvedBy", "approvedAt", "autoApproved", "timestamp"],
+  "properties": {
+    "transferId": { "type": "string" },
+    "shipmentId": { "type": "string" },
+    "storeId": { "type": "string" },
+    "country": { "type": "string" },
+    "sourceStoreId": { "type": "string" },
+    "totalCost": { "type": "number" },
+    "severity": { "type": "string", "enum": ["medium", "high"] },
+    "approvedBy": { "type": "string" },
+    "approvedAt": { "type": "string", "format": "date-time" },
+    "autoApproved": { "type": "boolean" },
+    "timestamp": { "type": "string", "format": "date-time" }
+  }
+}
