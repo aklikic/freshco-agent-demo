@@ -585,6 +585,42 @@ sam task send --insecure "Run the stockout-firefighter workflow with this event:
 - Tool calls: query_inventory + query_sales_rates in parallel
 - Total time: ~30 seconds
 
+**Workflow data flow — key lessons learned:**
+
+1. **Agent output is free text by default.** Without `output_schema_override` on the
+   workflow node, the agent returns whatever the LLM generates. The workflow can't
+   reliably reference fields like `{{node.output.fieldName}}`. Fix: add
+   `output_schema_override` + `validation_max_retries: 2` to every agent node
+   whose output is consumed by downstream nodes.
+
+2. **`output_schema_override` goes on workflow nodes, not agent YAML.** The agent
+   declarative config (`kind: agent`) does NOT have an `outputSchema` field. Structured
+   output is configured per-node in the workflow's `appConfig.nodes[]`.
+
+3. **Template references must match actual output fields.** `{{assess_impact.output.storeId}}`
+   fails if the agent returns `{atRiskSkus, safeSkus, severity}` with no `storeId`. Use
+   `{{workflow.input.storeId}}` to reference data from the original input instead.
+
+4. **Tool parameter names must match exactly.** The workflow `input:` key name must match
+   the tool function's parameter name. `proposal` ≠ `proposal_json`. The SDK validates
+   parameter names against the function signature.
+
+5. **Tool type annotations drive SDK validation.** `proposal_json: str` rejects a dict
+   passed from the workflow. Use `proposal_json: dict` when the workflow passes an object.
+   The SDK reflects Python type annotations into JSON Schema — `str` → `{"type": "string"}`,
+   `dict` → `{"type": "object"}`.
+
+6. **Toolset tool names are prefixed in workflows.** Tools from toolsets are registered as
+   `<toolset-name>__<tool-name>` (double underscore). Workflow `type: tool` nodes must use
+   the prefixed name. Built-in tools (like `log_message`) are NOT prefixed.
+
+**Full E2E workflow completed:**
+- ShipmentDelayed → ImpactAgent (severity=high) → switch → ReplenishmentAgent
+  (store 017, EUR 44) → ApprovalAgent (approved) → publish TransferRequested (TRF-E1C3A7)
+- Total iterations to get workflow passing: ~8 deploy cycles
+- Main blockers: STR sandbox (filesystem/network), output schema, param name mismatches,
+  tool name prefixing, type annotation strictness
+
 **sam task send CLI timeout:**
 - Default timeout is 2 minutes — too short for multi-tool agent calls
 - Use `--timeout 5m` for longer operations
