@@ -558,6 +558,38 @@ sam task send --insecure "Run the stockout-firefighter workflow with this event:
 - Likely cause: STR sandbox can't access SQLite DB file (FRESHCO_DB_PATH not in STR env, or file path not accessible from sandbox)
 - The STR runs tools in an isolated process — needs env vars and file access configured
 
+**STR env vars via SAM home .env:**
+- The desktop app loads `~/Library/Application Support/sam/.env` into the STR process
+- Added `FRESHCO_DB_PATH=/absolute/path/to/freshco.db` there
+- Requires app restart to pick up new env vars
+- This is the correct way to pass config to toolset tools in the desktop app
+
+**Agent activity visualization (confirmed working):**
+- Desktop app Activities view shows full agent trace
+- Shows LLM tool decisions, parallel calls, arguments, timing
+- ImpactAgent correctly called query_inventory + query_sales_rates in parallel
+- LLM passed correct store_id and SKUs
+- Potential issue: LLM passed timestamps as strings to query_sales_rates instead of hour integers — tool parameter descriptions need to be clearer about expected format
+
+**STR sandbox cannot access host filesystem:**
+- Tools run in isolated sandbox — no access to files on the host Mac
+- SQLite DB at `/Users/alan/.../freshco.db` invisible to sandbox
+- `execute_sql_query` STR binary (supports SQLite) only ships in production/K8s STR, not desktop
+- **Solution: stub tools with hardcoded demo data** — no DB needed, runs cleanly in sandbox
+- For production: use SQL connector (PostgreSQL/MySQL) or the K8s STR with `execute_sql_query`
+
+**ImpactAgent end-to-end test PASSED (stubbed tools):**
+- Correctly identified milk and bread as at-risk (perishable, projected stock below reorder point)
+- Beer and soap correctly identified as safe
+- Severity classified as "high" (perishable SKUs at risk)
+- Tool calls: query_inventory + query_sales_rates in parallel
+- Total time: ~30 seconds
+
+**sam task send CLI timeout:**
+- Default timeout is 2 minutes — too short for multi-tool agent calls
+- Use `--timeout 5m` for longer operations
+- The agent continues running in the platform even after CLI timeout
+
 **Desktop app platform API ports:**
 - `localhost:8800` — platform API (declarative config, agents, workflows)
 - `localhost:8090` — unknown (returns 404 for /api/v2)
