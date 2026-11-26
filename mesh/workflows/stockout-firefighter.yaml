@@ -5,9 +5,20 @@ spec:
   appConfig:
     toolsets:
       - transfer-tools
-    tools:
-      - tool_type: builtin
-        tool_name: log_message
+
+    input_schema:
+      type: object
+      properties:
+        shipmentId: { type: string }
+        storeId: { type: string }
+        country: { type: string }
+        originalEta: { type: string }
+        revisedEta: { type: string }
+        delayMinutes: { type: integer }
+        skusOnBoard: { type: array, items: { type: string } }
+        timestamp: { type: string }
+      required: ["shipmentId", "storeId", "delayMinutes", "skusOnBoard"]
+
     description: |
       Deterministic DAG workflow triggered by ShipmentDelayed events.
       1. ImpactAgent assesses stock-out risk and classifies severity
@@ -53,13 +64,18 @@ spec:
             node: propose_high
         default: log_low
 
-      # === LOW path: log only ===
+      # === LOW path: log only (no-op — severity was low, nothing to do) ===
       - id: log_low
-        type: tool
-        tool_name: log_message
+        type: agent
+        agent_name: impact-agent
         depends_on: [route_severity]
         input:
-          message: "Low severity — no transfer needed for store {{workflow.input.storeId}}"
+          message: "No action needed. Low severity for store {{workflow.input.storeId}} — no SKU at risk."
+        output_schema_override:
+          type: object
+          properties:
+            message: { type: string }
+          required: ["message"]
 
       # === MEDIUM path: propose → auto-approve → publish ===
       - id: propose_medium
