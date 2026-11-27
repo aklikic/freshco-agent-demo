@@ -6,27 +6,8 @@ triggered by an event, in under 60 seconds.
 
 ## Run it
 
-```bash
-# 1. Setup (one-time)
-cp .env.example .env                    # fill in Solace Cloud + Gemini credentials
-source .env && bash infra/queues.sh     # create queues on broker
-
-# 2. Deploy agents + workflow
-cd mesh && sam config apply             # deploys to Agent Mesh desktop app
-
-# 3. Fire an event
-python3 simulator/truck_delay.py        # publishes ShipmentDelayed → workflow triggers
-
-# 4. Check result
-#    → Agent Mesh desktop app → Activities (uncheck "Show my sessions only")
-#    → or: sam task send --insecure "Run the stockout-firefighter workflow with..."
-
-# 5. Run eval
-sam eval run stockout-regression --insecure --url http://localhost:8800
-```
-
-Prerequisites: Solace Cloud account, Agent Mesh desktop app, Gemini API key,
-Broker MCP server, EP MCP server. See [docs/solace-sdd-getting-started.md](docs/solace-sdd-getting-started.md) for full setup.
+See [RUN.md](RUN.md) — setup instructions, deploy commands, and 6 demo scenarios
+with expected results to verify.
 
 ## Architecture
 

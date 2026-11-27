@@ -20,10 +20,10 @@ triggered by an event, in under 60 seconds.
 
 ## "I want to..."
 
-### Explore the use case
+### Explore or run the use case
 
-See [USE-CASE.md](USE-CASE.md) — the FreshCo Stock-out Firefighter reference implementation
-with spec, plan, tasks, architecture, demo script, and build evidence.
+- [USE-CASE.md](USE-CASE.md) — architecture, SDD docs, implementation details
+- [RUN.md](RUN.md) — setup, deploy, and 6 demo scenarios with expected results
 
 ### Build my own use case
 
