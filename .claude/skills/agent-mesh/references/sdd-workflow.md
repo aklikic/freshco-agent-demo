@@ -72,7 +72,7 @@ The harness MUST stop and present work for human review at these gates.
 Do NOT proceed past a gate without explicit approval.
 
 ### Gate 1: Spec review
-**When:** after generating `docs/spec.md`
+**When:** after generating `sdd/spec.md`
 **Present to human:**
 - Event Storming diagram (Mermaid) — are the events right?
 - Agent list with tools — do the agents make sense?
@@ -80,7 +80,7 @@ Do NOT proceed past a gate without explicit approval.
 **Ask:** "Does this spec match your use case? Any events, agents, or criteria to add/change?"
 
 ### Gate 2: Plan review
-**When:** after generating `docs/PLAN.md`
+**When:** after generating `sdd/plan.md`
 **Present to human:**
 - Architecture diagram (Mermaid) — is the topology right?
 - Design decisions — do you agree with each choice?
@@ -88,7 +88,7 @@ Do NOT proceed past a gate without explicit approval.
 **Ask:** "Does this plan look right? Any design decisions to change?"
 
 ### Gate 3: Task review
-**When:** after generating `docs/tasks.md`
+**When:** after generating `sdd/tasks.md`
 **Present to human:**
 - Task dependency graph (Mermaid)
 - Phase structure and exit criteria

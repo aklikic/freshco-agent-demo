@@ -55,8 +55,8 @@ Claude Code), the built-in skills provide the full design guides. Our `agents.md
 
 Before answering, check what exists:
 
-1. **No `docs/spec.md`?** → This is a new project. Start the SDD flow (see below).
-2. **Has `docs/spec.md` but no `mesh/` directory?** → Spec exists, needs implementation. Read `references/project-structure.md`.
+1. **No `sdd/spec.md`?** → This is a new project. Start the SDD flow (see below).
+2. **Has `sdd/spec.md` but no `mesh/` directory?** → Spec exists, needs implementation. Read `references/project-structure.md`.
 3. **Has `mesh/manifest.yaml`?** → Implementation in progress. Route to the right reference.
 4. **Has `mesh/experiments/`?** → Eval phase. Read `references/evals.md`.
 
@@ -73,7 +73,7 @@ Check prerequisites and scaffold the project from bundled templates:
    - `templates/broker-mcp-config.yaml` → `broker-mcp-config.yaml`
    - `templates/docker-compose.yml` → `docker-compose.yml`
    - `templates/ep-mcp.sh` → `scripts/ep-mcp.sh`
-   - `references/constitution.md` → `docs/sdd/constitution.md`
+   - `references/constitution.md` → `.claude/skills/agent-mesh/references/constitution.md`
 
 2. Help the user with one-time manual steps:
    - Solace Cloud account + API token (browser)
@@ -86,7 +86,7 @@ Read `references/project-structure.md` for the full config repo layout.
 
 ### Phase 1: Specify
 Ask the user: **"Describe your use case in one paragraph — what event triggers what action?"**
-Then generate `docs/spec.md` with:
+Then generate `sdd/spec.md` with:
 - Business problem → Desired outcome → Scenario
 - Event Storming (Mermaid: events, commands, actors, read models)
 - Data model → Events (boundary + internal, with schemas)
@@ -94,11 +94,11 @@ Then generate `docs/spec.md` with:
 - Success criteria (functional, agent-level, integration, governance, eval)
 
 ### Phase 2: Plan
-Generate `docs/PLAN.md`: map spec requirements to Solace capabilities.
+Generate `sdd/plan.md`: map spec requirements to Solace capabilities.
 Design decisions, architecture diagram, harness-vs-console tracker.
 
 ### Phase 3: Tasks
-Generate `docs/tasks.md`: dependency-ordered, exit criteria per task.
+Generate `sdd/tasks.md`: dependency-ordered, exit criteria per task.
 
 ### Phase 4: Build
 Drive implementation phase-by-phase:
@@ -140,7 +140,7 @@ For topics outside Agent Mesh agent/workflow development:
 ## Invariants
 
 1. All patterns verified against Solace Agent Mesh v2.588.1 (desktop app, Nov 2026)
-2. Content sourced from real build experience (docs/sdd/constitution.md)
+2. Content sourced from real build experience (.claude/skills/agent-mesh/references/constitution.md)
 3. When in doubt, verify against live docs: `WebFetch` from docs.solace.com
 4. Never hardcode versions — check `sam --version` and `sam config schema show <kind>`
 5. Always scaffold toolsets with `sam toolset init` — never write from scratch

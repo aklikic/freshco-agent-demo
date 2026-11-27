@@ -7,7 +7,7 @@
 [Concrete scenario with fictional company, trigger event, and expected outcome.]
 
 ## Architecture
-> Full diagrams in `docs/spec.md` and `docs/PLAN.md`.
+> Full diagrams in `sdd/spec.md` and `sdd/plan.md`.
 
 ```
 [Event source] → [protocol] → Solace broker → [queue]
@@ -20,7 +20,7 @@
 ## Working rules for Claude Code in this repo
 - **Verify against current Solace docs before writing config.** Agent Mesh changes fast.
   Use the `solace-agent-mesh-development` skill for grounding.
-- **Follow the constitution** (`docs/sdd/constitution.md`) for all Agent Mesh patterns.
+- **Follow the constitution** (`.claude/skills/agent-mesh/references/constitution.md`) for all Agent Mesh patterns.
 - **Broker changes via MCP: propose first, wait for approval, then apply.**
 - **Use git checkpoints:** one branch per phase for demo fallbacks.
 - Keep secrets in `.env` (gitignored). Never commit API tokens.

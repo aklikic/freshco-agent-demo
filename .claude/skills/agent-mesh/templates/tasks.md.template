@@ -1,6 +1,6 @@
 # Tasks
 
-> Dependency-ordered tasks derived from PLAN.md, implementing spec.md.
+> Dependency-ordered tasks derived from plan.md, implementing spec.md.
 > Each phase ends with a git branch (demo checkpoint).
 
 ## Task dependency graph
