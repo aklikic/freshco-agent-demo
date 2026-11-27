@@ -57,13 +57,69 @@ cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
 
 ## Architecture
 
+```mermaid
+flowchart TD
+    subgraph Ingress
+        SIM[Truck Simulator<br/>MQTT]
+    end
+
+    subgraph Broker["Solace Cloud Broker"]
+        Q1[q.storeops.delays]
+        Q2[q.analytics.delays]
+        Q3[q.audit.all]
+        Q4[q.wms.transfers<br/>partitioned, DMQ, TTL]
+    end
+
+    subgraph AM["Solace Agent Mesh"]
+        EP[Event Mesh<br/>Entrypoint]
+        IA[ImpactAgent<br/>at-risk SKUs]
+        DN{Severity?}
+        RA[ReplenishmentAgent<br/>propose transfer]
+        AA[ApprovalAgent<br/>HITL approval]
+        PUB[Publish<br/>TransferRequested]
+    end
+
+    subgraph Consumers
+        WMS[WMS Consumer<br/>idempotent]
+    end
+
+    SIM -->|1. event| Q1
+    SIM -.-> Q2
+    SIM -.-> Q3
+    Q1 -->|2.| EP
+    EP -->|3.| IA
+    IA -->|4.| DN
+    DN -->|high| RA
+    RA -->|5.| AA
+    AA -->|6. approved| PUB
+    PUB -->|7.| Q4
+    Q4 -->|8.| WMS
+
+    style SIM fill:#3498db,color:#fff
+    style AA fill:#f39c12,color:#fff
+    style WMS fill:#27ae60,color:#fff
+    style Q4 fill:#e74c3c,color:#fff
 ```
-Truck simulator → MQTT → Solace Cloud broker → q.storeops.delays
-  → Event mesh entrypoint → Agent Mesh workflow:
-    1. ImpactAgent (severity: high) → 2. Switch
-    3. ReplenishmentAgent (store 017, €44) → 4. ApprovalAgent (HITL)
-    5. Publish TransferRequested → q.wms.transfers → WMS consumer
-```
+
+## Implementation
+
+| Directory | What's in it |
+|-----------|-------------|
+| `mesh/` | Agent Mesh declarative config — the core of the solution |
+| `mesh/agents/` | 4 agents: impact-agent, replenishment-agent, approval-agent, approval-agent-eval |
+| `mesh/workflows/` | 2 workflows: stockout-firefighter (production), stockout-firefighter-eval (eval-safe) |
+| `mesh/toolsets/` | 2 toolsets: inventory-tools (4 tools), transfer-tools (4 tools) — Python, sam-tool-sdk |
+| `mesh/entrypoints/` | Event mesh entrypoint connecting Solace Cloud broker to workflow |
+| `mesh/models/` | Gemini 2.5 Pro model config |
+| `mesh/datasets/` | 5 eval test cases (high, medium, low severity paths) |
+| `mesh/evaluators/` | LLM judge evaluator for workflow output quality |
+| `mesh/experiments/` | Regression experiment targeting eval workflow |
+| `simulator/` | Truck delay simulator — publishes ShipmentDelayed over MQTT |
+| `wms/` | WMS consumer — subscribes to TransferRequested, deduplicates, publishes TransferCompleted |
+| `data/` | SQLite seed data generator (reference — tools use stubbed data) |
+| `infra/` | Queue creation script via SEMP API |
+| `scripts/` | Utility scripts: EP MCP wrapper, AsyncAPI generator, verification scripts |
+| `specs/` | AsyncAPI specs (5 apps) + JSON schemas (5 events) |
 
 ## Build phases
 
