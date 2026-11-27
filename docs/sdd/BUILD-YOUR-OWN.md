@@ -1,204 +1,166 @@
 # Build Your Own Agent Mesh Use Case
 
-> Step-by-step guide for building a new event-driven AI agent solution
-> using the SDD process we developed. Uses Claude Code as the harness.
+> Harness-driven development with Claude Code. You describe what you want,
+> the harness builds it — grounded by the Agent Mesh skill and constitution.
 
-## Prerequisites
+## Prerequisites (one-time setup)
 
-### Accounts
-- [ ] **Solace Cloud account** — [sign up free](https://console.solace.cloud/login/new-account) (30-day trial)
-- [ ] **Gemini API key** — or any LLM provider supported by Agent Mesh
+Before starting, you need a Solace Cloud account and the Agent Mesh desktop app.
+Tell Claude Code:
 
-### Install
-```bash
-# 1. Agent Mesh desktop app (includes sam CLI + embedded broker)
-curl -fsSL https://raw.githubusercontent.com/SolaceProducts/solace-agent-mesh/main/install/install.sh | sh
+```
+"Help me set up Solace Agent Mesh for development. I need:
+- Solace Cloud account (free trial)
+- Agent Mesh desktop app
+- Broker MCP and Event Portal MCP configured
+- Gemini as LLM provider
 
-# 2. Add sam to your PATH
-alias sam='"/Applications/Solace Agent Mesh.app/Contents/MacOS/sam-desktop"'
-
-# 3. Broker MCP server (requires Go)
-go install github.com/SolaceProducts/solace-broker-mcp/cmd/server@latest
-
-# 4. Event Portal MCP server (requires uv)
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# 5. Python dependencies
-pip install paho-mqtt python-dotenv pyyaml
+Follow the setup steps in docs/sdd/constitution.md section 8."
 ```
 
-### Configure Claude Code
-```bash
-# Add Broker MCP (start the server separately)
-claude mcp add solace-broker --transport http http://localhost:9090/mcp -s project
+The harness will walk you through the install, create the broker via REST API,
+configure MCP servers, and verify everything works.
 
-# Add Event Portal MCP (uses wrapper script)
-# See scripts/ep-mcp.sh for the pattern — sources .env for token
-```
+## Install the skill
 
-### Copy the Agent Mesh skill to your project
+Copy the Agent Mesh skill to your project so Claude Code has grounding:
+
 ```bash
-# From this repo, copy the skill to your project
 cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
-
-# Claude Code will now load the skill automatically for Agent Mesh topics
 ```
+
+## The harness-driven SDD flow
+
+### Step 1: Specify
+
+Tell the harness your use case in natural language:
+
+```
+"I want to build an event-driven agent solution for [describe your problem].
+
+Here's the scenario: [concrete example with fictional data].
+
+Create a spec.md following the Event Storming pattern from the FreshCo demo:
+business problem → desired outcome → scenario → event storming → data model →
+events (boundary + internal) → agents with tools → success criteria."
+```
+
+The harness creates `docs/spec.md` with events, agents, tools, and success criteria.
+
+### Step 2: Plan
+
+```
+"Now create PLAN.md. Choose Solace capabilities for each spec requirement.
+Document design decisions. Include the self-contained demo strategy
+and harness-vs-console gap tracker."
+```
+
+### Step 3: Tasks
+
+```
+"Generate tasks.md from the plan. Dependency-ordered, with exit criteria
+per task. Follow the phase structure: setup → event design → code →
+infrastructure → agents → evals → rehearsal."
+```
+
+### Step 4: Build (phase by phase)
+
+For each phase, tell the harness:
+
+```
+"Start Phase 0 — set up the development environment."
+"Start Phase 1 — design events in Event Portal via EP MCP."
+"Start Phase 3 — create queues via Broker MCP."
+"Start Phase 4 — build agents, workflow, and entrypoint."
+```
+
+The harness uses:
+- **Broker MCP** to create queues and subscriptions
+- **Event Portal MCP** to design events and schemas
+- **`sam` CLI** (via Bash) to scaffold toolsets, deploy config, run tests
+- **The skill references** to generate correct YAML on the first try
+
+### Step 5: Test
+
+```
+"Run the testing pyramid:
+1. Validate toolsets: sam toolset validate
+2. Test each agent individually: sam task send --agent <name>
+3. Test HITL approve and deny paths
+4. Run the full workflow via orchestrator
+5. Fire an event through the entrypoint for E2E test"
+```
+
+### Step 6: Evaluate
+
+```
+"Create an eval dataset with test cases covering all severity paths
+and boundary conditions. Create an LLM judge evaluator. Run sam eval."
+```
+
+### Step 7: Iterate
+
+```
+"The eval shows 4/5 pass. SHP-HIGH-003 scored poor. Debug it."
+```
+
+The harness checks stub data completeness, prompt quality, and tool parameter types.
 
 ---
 
-## The SDD Process (step by step)
+## What the harness does vs. what you do manually
 
-### Step 1: Write your spec (`docs/spec.md`)
+| Step | Harness (Claude Code) | Manual (you) |
+|------|----------------------|-------------|
+| Create Solace Cloud account | — | Browser (one-time) |
+| Create API token | — | Browser (one-time) |
+| Install Agent Mesh desktop app | Runs `curl \| sh` | — |
+| Create broker service | REST API call | — |
+| Configure MCP servers | Edits `.mcp.json` | — |
+| Design events in Event Portal | EP MCP tools | Verify in EP console |
+| Create queues | Broker MCP tools | Verify in Broker console |
+| Write agent/workflow YAML | Generates from spec + skill grounding | — |
+| Scaffold toolsets | `sam toolset init` via Bash | — |
+| Write tool code | Generates Python with `sam-tool-sdk` | — |
+| Deploy | `sam config apply` via Bash | — |
+| Test agents | `sam task send` via Bash | — |
+| Test HITL | `--hil-auto-approve` / `--hil-deny` via Bash | Click approve/deny in desktop app (demo) |
+| Run evals | `sam eval run` via Bash | View results in Experiment Lab |
+| Configure Gemini API key | — | Desktop app Models UI (one-time) |
 
-Start with the business problem, not the architecture.
+**~90% harness-driven. Manual steps are one-time setup or visual verification.**
 
-```markdown
-# Feature Specification — [Your Use Case]
+---
 
-## 1. Business problem
-What pain does this solve? Who feels it?
+## Key prompts for the harness
 
-## 2. Desired outcome
-What should the system do? (numbered list)
+| When you want to... | Tell Claude Code... |
+|---------------------|---------------------|
+| Start a new use case | "Create spec.md for [my scenario] using Event Storming" |
+| Design events | "Create these events in Event Portal via EP MCP" |
+| Create queues | "Create a partitioned queue for [topic] via Broker MCP" |
+| Build an agent | "Create an agent that [behavior]. Follow the constitution patterns." |
+| Build a workflow | "Wire the agents into a workflow DAG with switch routing" |
+| Add HITL | "Add HITL approval on the [tool] tool for [agent]" |
+| Connect to broker | "Create an event mesh entrypoint for [queue]" |
+| Test an agent | "Test [agent] with this input: [data]" |
+| Run evals | "Create eval dataset + evaluator + experiment, then run it" |
+| Debug a failure | "The workflow failed at [node]. Check the logs and fix it." |
+| Check test coverage | "Which success criteria are verified? Which are missing?" |
 
-## 3. Scenario
-Concrete example with fictional company + data.
+---
 
-## 4. Event Storming
-Discover domain events, commands, actors, read models.
-Use Mermaid: orange=events, blue=commands, yellow=actors, green=read models.
-
-## 5. Data model
-Tables/fields the agents will query.
-
-## 6. Events
-All events with JSON schemas and topic patterns.
-Mark boundary (needs broker topic) vs workflow-internal.
-
-## 7. Agents
-For each agent: trigger event, command, input, output, tools.
-List tools with what they read/write.
-
-## 8. Success criteria
-Functional + governance + evaluation criteria with how to verify each.
-```
-
-### Step 2: Create the implementation plan (`docs/PLAN.md`)
-
-Map spec requirements to Solace capabilities. Document design decisions.
-
-### Step 3: Generate tasks (`docs/tasks.md`)
-
-Break the plan into dependency-ordered tasks with exit criteria.
-
-### Step 4: Set up infrastructure
+## What to copy for a new project
 
 ```bash
-# Create Solace Cloud broker (via REST API)
-source .env
-curl -s -X POST -H "Authorization: Bearer $SOLACE_CLOUD_TOKEN" \
-  -H "Content-Type: application/json" \
-  "https://api.solace.cloud/api/v0/services" \
-  -d '{"name":"my-demo","serviceTypeId":"developer","serviceClassId":"developer","datacenterId":"aks-westeurope","adminState":"start"}'
+# From this repo:
+cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
+cp .env.example /path/to/your-project/
+cp broker-mcp-config.yaml /path/to/your-project/
+cp docker-compose.yml /path/to/your-project/
+cp scripts/ep-mcp.sh /path/to/your-project/scripts/
 
-# Create queues via Broker MCP (from Claude Code)
-# → Claude Code uses the Broker MCP to create queues, subscriptions
-
-# Design events via Event Portal MCP (from Claude Code)
-# → Claude Code uses the EP MCP to create domains, events, schemas
-```
-
-### Step 5: Build the Agent Mesh config
-
-Follow the constitution (`docs/sdd/constitution.md`) for all patterns.
-
-```bash
-# Scaffold your config repo
-mkdir -p mesh/{agents,workflows,models,entrypoints}
-
-# Scaffold toolsets (ALWAYS use this, never write from scratch)
-sam toolset init my-tools --lang python mesh
-
-# Write agents, workflows, entrypoints as YAML
-# The skill references guide you on the correct format
-
-# Deploy
-cd mesh && sam config apply
-```
-
-### Step 6: Test
-
-Follow the testing pyramid:
-```
-1. sam toolset validate <name>              # tool schema check
-2. sam task send --agent <name> "prompt"    # agent unit test
-3. sam task send --hil-auto-approve ...     # HITL test
-4. sam task send "Run my-workflow..."       # workflow via orchestrator
-5. python3 simulator/my_event.py           # E2E via event entrypoint
-6. sam eval run my-experiment --url ...     # eval quality check
-```
-
-### Step 7: Evaluate
-
-```bash
-# Create dataset, evaluator, experiment in mesh/
-# See mesh/datasets/, mesh/evaluators/, mesh/experiments/ for examples
-
-sam eval run my-regression --insecure --url http://localhost:8800
-```
-
----
-
-## Key rules (from the constitution)
-
-1. **Toolsets:** always scaffold with `sam toolset init`. Never write from scratch.
-2. **Structured output:** use `output_schema_override` on **workflow nodes**, not agent YAML.
-3. **input_schema:** required on workflows triggered by event mesh entrypoints.
-4. **Tool names:** prefixed as `<toolset>__<tool>` in workflows.
-5. **HITL:** only works with interactive sessions (desktop chat, CLI). Not via entrypoints.
-6. **STR sandbox:** no host filesystem or network access. Stub data or use connectors.
-7. **Deploy sequence:** models → toolsets (wait for discovery) → agents → workflows → entrypoints.
-8. **Cache:** clear `~/Library/Application Support/sam/.../toolsets/<name>` + `dist/` when source changes.
-
----
-
-## Common pitfalls
-
-| Pitfall | Symptom | Fix |
-|---------|---------|-----|
-| `tools:` at `spec:` level | Tools not available to workflow | Move to `spec.appConfig.tools:` |
-| Missing `input_schema` | `workflow.input.storeId` is undefined | Add `input_schema` matching your event payload |
-| `str` type annotation | "expected string, got object" | Change to `dict` if workflow passes objects |
-| Stale STR cache | Old tool code runs despite changes | Clear STR cache + dist/ directory |
-| HITL in entrypoint workflow | Tool executes without approval | Use desktop chat or CLI for HITL demo |
-| Incomplete stub data | Agent says "safe" for at-risk items | Ensure ALL test case SKUs have matching stub data |
-| Manifest `variables:` override | Can't toggle with env var | Don't put toggleable values in manifest |
-
----
-
-## File structure to copy
-
-```
-your-project/
-├── .claude/skills/agent-mesh/     # copy from this repo
-├── .env.example                   # copy and adapt
-├── CLAUDE.md                      # your project context
-├── docs/
-│   ├── spec.md                    # your spec
-│   ├── PLAN.md                    # your plan
-│   └── tasks.md                   # your tasks
-├── mesh/                          # your Agent Mesh config
-│   ├── manifest.yaml
-│   ├── models/
-│   ├── agents/
-│   ├── workflows/
-│   ├── toolsets/
-│   ├── entrypoints/
-│   ├── datasets/
-│   ├── evaluators/
-│   └── experiments/
-├── scripts/
-│   └── ep-mcp.sh                 # copy and adapt
-├── broker-mcp-config.yaml        # copy and adapt
-└── docker-compose.yml             # copy (local broker fallback)
+# Then in your project:
+cp .env.example .env   # fill in your credentials
+# Start Claude Code and go
 ```
