@@ -88,39 +88,42 @@ Many teams already have their own development workflow — SpecKit, OpenSpec, cu
 SDD processes, or just ad-hoc prompts. The skill shouldn't force a specific framework.
 Instead, it should provide **modular building blocks** that any workflow can consume.
 
-```
-┌────────────────────────────────────────────────┐
-│  Any SDD workflow                               │
-│  (SpecKit, OpenSpec, custom, or standalone)     │
-└──────────┬─────────────────────────────────────┘
-           │ consumes domain knowledge as needed
-           ▼
-┌────────────────────────────────────────────────┐
-│  Solace Domain Knowledge (modular blocks)       │
-│                                                 │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐       │
-│  │ Agent    │ │ Workflow  │ │ Toolset  │       │
-│  │ patterns │ │ patterns  │ │ patterns │       │
-│  └──────────┘ └──────────┘ └──────────┘       │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐       │
-│  │ HITL     │ │ Entrypoint│ │ Eval     │       │
-│  │ config   │ │ config    │ │ framework│       │
-│  └──────────┘ └──────────┘ └──────────┘       │
-│  ┌──────────┐ ┌──────────┐ ┌───────────────┐  │
-│  │ Deploy   │ │ Testing  │ │ Constitution  │  │
-│  │ sequence │ │ pyramid  │ │ (rules)       │  │
-│  └──────────┘ └──────────┘ └───────────────┘  │
-│  ┌──────────┐ ┌──────────────────────────┐    │
-│  │ sam CLI  │ │ Config templates          │    │
-│  │ reference│ │ (env, broker, compose)    │    │
-│  └──────────┘ └──────────────────────────┘    │
-└──────────┬────────────────────────────────────┘
-           │ uses
-           ▼
-┌────────────────────────────────────────────────┐
-│  Solace Tools                                   │
-│  Broker MCP, EP MCP, sam CLI, desktop app       │
-└────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    subgraph Workflow["Any SDD Workflow"]
+        SK[SpecKit]
+        OS[OpenSpec]
+        CU[Custom]
+        SA[Standalone]
+    end
+
+    subgraph Blocks["Solace Domain Knowledge — modular blocks"]
+        AG[Agent<br/>patterns]
+        WF[Workflow<br/>patterns]
+        TS[Toolset<br/>patterns]
+        HI[HITL<br/>config]
+        EP[Entrypoint<br/>config]
+        EV[Eval<br/>framework]
+        DP[Deploy<br/>sequence]
+        TE[Testing<br/>pyramid]
+        CO[Constitution<br/>rules]
+        CLI[sam CLI<br/>reference]
+        TM[Config<br/>templates]
+    end
+
+    subgraph Tools["Solace Tools"]
+        BM[Broker MCP]
+        EPM[EP MCP]
+        SAM[sam CLI]
+        DA[Desktop App]
+    end
+
+    SK & OS & CU & SA -->|consume blocks as needed| Blocks
+    Blocks -->|use| Tools
+
+    style Workflow fill:#3498db,color:#fff
+    style Blocks fill:#f39c12,color:#fff
+    style Tools fill:#27ae60,color:#fff
 ```
 
 **Key principle: each block is independently consumable.**

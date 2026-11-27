@@ -10,12 +10,15 @@ Two demo modes share one codebase:
 - **Business demo (~5–15 min, buyers/execs):** run the event-driven agent flow end to end.
 
 See:
-- `sdd/spec.md` — what we're building (technology-agnostic)
-- `sdd/plan.md` — how we're building it (Solace architecture + decisions)
+- `sdd/spec.md` — what we built (technology-agnostic)
+- `sdd/plan.md` — how we built it (Solace architecture + decisions)
 - `sdd/tasks.md` — ordered implementation tasks with exit criteria
 - `presentation/demo-script.md` — DevEx and business demo scripts
 - `setup-log.md` — detailed build log with DX findings
-- `docs/solace-dx-feedback.md` — DX feedback for Solace
+- `docs/solace-dx-feedback.md` — DX feedback for Solace (14 friction points)
+- `docs/ci-cd.md` — CI/CD pipeline guide
+- `docs/sdd-methodology.md` — SDD process and modular domain extension
+- `docs/solace-sdd-getting-started.md` — how to use the skill
 - `.claude/skills/agent-mesh/references/constitution.md` — development rules
 
 ## Scenario (fictional — never use a real retailer's name, logo or data)
@@ -28,27 +31,32 @@ not a chat prompt.
 
 > Full diagrams in `sdd/spec.md` (sequence diagram) and `sdd/plan.md` (Mermaid flowcharts).
 
-```
-Truck simulator --MQTT--> logistics/shipment/delayed/NL/{storeId}/{shipmentId}
-                               │  (topic → queue fan-out)
-        ┌──────────────────────┼───────────────────────┐
-  q.storeops.delays      q.analytics.delays        q.audit.all
-        │
-  Agent Mesh workflow (event-triggered via entrypoint, deterministic DAG)
-    1. ImpactAgent      — queries inventory + sales (stubbed tools) → at-risk SKUs
-    2. Switch node      — severity low / medium / high
-       ├── low:    log only, no transfer
-       ├── medium: ReplenishmentAgent → auto-approve (logged) → publish
-       └── high:   ReplenishmentAgent → ApprovalAgent (HITL) → publish
-    3. ReplenishmentAgent — native Agent Mesh agent (LangGraph/A2A swap deferred: T44)
-    4. ApprovalAgent      — approval-router (custom threshold: store mgr ≤ €500)
-                            + submit_transfer (stubbed; real HITL: Phase 5+)
-    5. Publish command  — store/transfer/requested/{storeId}/{transferId}
-    Error handling: retry_strategy + on_exit handlers + schema validation retries
-        │
-  q.wms.transfers (PARTITIONED queue, key = storeId, DMQ, TTL 10 min)
-        │
-  Mock WMS consumer (idempotent, dedupe on transferId)
+```mermaid
+flowchart TD
+    SIM[Truck Simulator<br/>MQTT] -->|1. ShipmentDelayed| FAN{Topic fan-out}
+    FAN --> Q1[q.storeops.delays]
+    FAN -.-> Q2[q.analytics.delays]
+    FAN -.-> Q3[q.audit.all]
+
+    Q1 -->|2. entrypoint| IA[ImpactAgent<br/>inventory + sales<br/>stubbed tools]
+    IA -->|3. severity| SW{Switch:<br/>low / medium / high}
+
+    SW -->|low| LOG[Log only<br/>no transfer]
+    SW -->|medium| RA_M[ReplenishmentAgent<br/>auto-approve]
+    SW -->|high| RA_H[ReplenishmentAgent]
+    RA_H --> AA[ApprovalAgent<br/>HITL + threshold<br/>store mgr ≤ €500]
+
+    RA_M -->|4. publish| PUB[TransferRequested<br/>store/transfer/requested]
+    AA -->|5. approved| PUB
+
+    PUB --> Q4[q.wms.transfers<br/>partitioned, DMQ, TTL]
+    Q4 -->|6.| WMS[WMS Consumer<br/>idempotent, dedupe]
+
+    style SIM fill:#3498db,color:#fff
+    style AA fill:#f39c12,color:#fff
+    style WMS fill:#27ae60,color:#fff
+    style Q4 fill:#e74c3c,color:#fff
+    style SW fill:#9b59b6,color:#fff
 ```
 
 ## Topic taxonomy
@@ -58,7 +66,7 @@ Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}` — defined in `
 ## Key points the demo must prove (map every feature to one)
 1. Fine-grained topics + multi-protocol (MQTT in, SMF/JMS out)
 2. Pub/sub between apps, queues within apps (fan-out to 3 queues)
-3. Agent Mesh as hub across frameworks (LangGraph agent via A2A proxy)
+3. Agent Mesh as hub across frameworks (A2A proxy — deferred in this demo, T44)
 4. Dynamic orchestration vs deterministic workflow (workflow used here, on purpose)
 5. Human-in-the-loop + RBAC + audit
 6. Ordering per key + parallelism (partitioned queue)
@@ -77,8 +85,8 @@ Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}` — defined in `
 - Few named production Agent Mesh customers yet (public: Apex Lubrication, US).
 - RBAC controls tool/agent access, not who can approve HITL actions or value-based thresholds
   (e.g. store mgr ≤ €500) → custom approval-router logic needed.
-- No Agent Mesh MCP server or Claude Code skill → all `sam` interaction is CLI; no grounding
-  for agent/workflow config generation.
+- No Agent Mesh MCP server → `sam` interaction is CLI only. We built a skill
+  (`.claude/skills/agent-mesh/`) as a workaround — 21 files, 13 references + constitution.
 
 ## Working rules for Claude Code in this repo
 - **Verify against current Solace docs before writing config.** Agent Mesh changes fast
@@ -87,7 +95,7 @@ Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}` — defined in `
 - **Broker changes via MCP: propose first, wait for my approval, then apply.** Never delete queues.
 - **Use git checkpoints:** each demo step lives on its own branch (`step-1-spec`, `step-2-codegen`, …)
   so a live demo can jump forward if an AI step goes sideways.
-- Keep secrets in `.env` (gitignored). Never commit API tokens.
+- Keep secrets in `.env` (gitignored). Never commit API tokens. Never paste tokens into chat.
 - All data is synthetic. Keep datasets small and readable on screen.
 - Prefer clarity on stage over cleverness: short files, obvious names, logs that tell the story.
 
@@ -102,10 +110,10 @@ Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}` — defined in `
 - Broker MCP server (GA): SolaceProducts/solace-broker-mcp — 60 tools (32 read, 28 write)
   - Write tools need `enable_write_tools: true` in config
 - Event Portal Designer MCP server (EA): SolaceProducts/solace-platform-mcp
-  - CRUD for domains, apps, events, schemas; can export AsyncAPI
+  - CRUD for domains, apps, events, schemas; AsyncAPI export broken (see DX feedback #7)
 - No Agent Mesh MCP server exists — all `sam` interaction is CLI only
-- Gemini 2.5 Pro as LLM provider (model: `gemini-pro` in Agent Mesh)
-- Agent Mesh desktop app v2.588.1 (install: `curl | sh`, platform API: localhost:8800)
+- Gemini as LLM provider (model: `gemini-pro` in Agent Mesh, configured in desktop app Models UI)
+- Agent Mesh desktop app (install: `curl | sh`, platform API: localhost:8800)
 - Tools use hardcoded demo data (STR sandbox can't access host filesystem)
 - LangGraph/A2A for ReplenishmentAgent: **deferred** (T44) — currently native Agent Mesh agent
 - SQLite seed data exists (`data/seed.py`) but not used by agents — stubbed instead
