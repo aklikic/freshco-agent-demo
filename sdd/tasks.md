@@ -451,7 +451,7 @@ flowchart TD
   - Content cross-checked against live Solace docs via WebFetch
 
 ### T62: Solace SDD proposal (parallel with T61)
-- **Do:** Write `docs/solace-sdd-proposal.md` — a concrete proposal for how Solace could add
+- **Do:** Write `docs/solace-dx-feedback.md` — a concrete proposal for how Solace could add
   native spec-driven development to Agent Mesh. Based on gaps we hit building this demo.
   Structure:
 

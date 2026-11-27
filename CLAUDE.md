@@ -26,7 +26,7 @@ not a chat prompt.
 
 ## Architecture
 
-> Full diagrams in `docs/spec.md` (sequence diagram) and `docs/PLAN.md` (Mermaid flowcharts).
+> Full diagrams in `sdd/spec.md` (sequence diagram) and `sdd/plan.md` (Mermaid flowcharts).
 
 ```
 Truck simulator --MQTT--> logistics/shipment/delayed/NL/{storeId}/{shipmentId}
@@ -53,7 +53,7 @@ Truck simulator --MQTT--> logistics/shipment/delayed/NL/{storeId}/{shipmentId}
 
 ## Topic taxonomy
 
-Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}` — defined in `docs/spec.md` section 6.
+Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}` — defined in `sdd/spec.md` section 6.
 
 ## Key points the demo must prove (map every feature to one)
 1. Fine-grained topics + multi-protocol (MQTT in, SMF/JMS out)
@@ -82,8 +82,8 @@ Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}` — defined in `
 
 ## Working rules for Claude Code in this repo
 - **Verify against current Solace docs before writing config.** Agent Mesh changes fast
-  (runtime moved from Python/ADK to Go in the 3rd generation). Notes in `docs/solace-notes.md`
-  are research summaries as of Nov 2026 — treat them as hints, not truth.
+  (runtime moved from Python/ADK to Go in the 3rd generation). Findings are captured in
+  `setup-log.md` and `.claude/skills/agent-mesh/references/constitution.md`.
 - **Broker changes via MCP: propose first, wait for my approval, then apply.** Never delete queues.
 - **Use git checkpoints:** each demo step lives on its own branch (`step-1-spec`, `step-2-codegen`, …)
   so a live demo can jump forward if an AI step goes sideways.
