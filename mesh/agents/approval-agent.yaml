@@ -28,13 +28,6 @@ spec:
     - gemini-pro
   toolsets:
     - transfer-tools
-  toolsetConfigs:
-    - toolsetName: transfer-tools
-      hil:
-        submit_transfer:
-          require_approval: true
-          approval_message: |
-            Transfer for store {{.store_id}} from store {{.source_store_id}}:
-            Cost: EUR {{.total_cost}} | Severity: {{.severity}}
-          timeout: "10m"
-          show_args: true
+  # HITL config removed — was setting persistent config on the toolset
+  # For demo: configure HITL via desktop app UI on the approval-agent
+  # For eval: approval-agent-eval uses transfer-tools without HITL

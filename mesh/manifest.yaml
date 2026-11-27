@@ -3,6 +3,11 @@ name: freshco-stockout-firefighter
 description: "FreshCo Stock-out Firefighter — event-driven agent workflow for truck delay response."
 target:
   url: http://localhost:8800
+# HITL_ENABLED controls human-in-the-loop on submit_transfer tool.
+# Default: true (from .env or environment). Override for eval:
+#   HITL_ENABLED=false sam config apply
+# Manifest variables take precedence over env, so we DON'T set it here —
+# it comes from the environment, allowing override.
 resources:
   models:
     - gemini-pro
@@ -10,8 +15,10 @@ resources:
     - impact-agent
     - replenishment-agent
     - approval-agent
+    - approval-agent-eval
   workflows:
     - stockout-firefighter
+    - stockout-firefighter-eval
   toolsets:
     - inventory-tools
     - transfer-tools

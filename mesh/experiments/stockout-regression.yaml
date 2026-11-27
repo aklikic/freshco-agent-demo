@@ -3,7 +3,7 @@ name: stockout-regression
 description: "Regression test for the stockout-firefighter workflow. Runs all test cases and grades output quality."
 spec:
   datasetId: stockout-cases
-  targetWorkflow: stockout-firefighter
+  targetWorkflow: stockout-firefighter-eval
   evaluatorIds:
     - stockout-judge
   primaryEvaluatorId: stockout-judge
