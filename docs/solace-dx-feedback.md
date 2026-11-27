@@ -26,7 +26,7 @@ evals (sam eval). ~90% harness-driven, ~10% manual (account creation, API keys, 
 
 | # | Problem | Impact | Our workaround |
 |---|---------|--------|----------------|
-| 1 | **Token invalidation** — org-level session exclusivity. Concurrent API clients using different tokens invalidate each other. | Required 4+ token regenerations. Most disruptive DX issue. | Separate tokens per consumer. Wrapper script sources `.env`. |
+| 1 | **Token invalidation** — org-level session exclusivity. Concurrent API clients using different tokens invalidate each other. The EP MCP server holding an active session caused REST API calls (even with a different token) to fail with `4000_215 "Your permissions have changed"`. Creating broker services or EP objects also invalidated tokens. | Required 4+ token regenerations during setup. Most disruptive DX issue. Blocked automation flows completely. | Separate tokens per consumer (`SOLACE_EP_TOKEN` for EP MCP, `SOLACE_CLOUD_TOKEN` for REST API). Wrapper script (`scripts/ep-mcp.sh`) sources `.env` as single source of truth. Even with separate tokens, concurrent sessions still conflict. |
 | 2 | **STR sandbox blocks host filesystem** — custom tools can't access local files. `execute_sql_query` only in K8s STR, not desktop. | Any data-driven tool fails in desktop. | Stubbed tools with hardcoded demo data. |
 | 3 | **HITL config sticky across agents** — `toolsetConfigs.hil` persists and leaks to other agents sharing the same toolset. | Eval runs fail. Can't toggle HITL. | Separate eval agent (no toolset) + eval workflow. |
 
@@ -34,10 +34,10 @@ evals (sam eval). ~90% harness-driven, ~10% manual (account creation, API keys, 
 
 | # | Problem | Impact | Our workaround |
 |---|---------|--------|----------------|
-| 4 | **No Agent Mesh MCP server** | Must shell out to `sam` and parse text. | Skills with CLI reference docs. |
-| 5 | **Built-in skills locked in desktop app** | External AI assistants have no grounding. ~8 iterations to get workflow right. | Built our own skill (21 files). |
+| 4 | **No Agent Mesh MCP server** — Broker MCP has 54 tools, EP MCP has CRUD. Agent Mesh has zero MCP tools. | Claude Code must shell out to `sam` CLI and parse text output. No structured responses, no tool discovery. | Built skill with CLI reference docs (`references/sam-cli.md`) listing exact commands and expected output. Works but clunky. |
+| 5 | **30 built-in skills locked in desktop app** — `sam-agent-design`, `sam-workflow-design`, `sam-a2a-agent-design`, `sam-test-harness`, `sam-concepts`, `sam-best-practices`, `sam-docs`, and 23 more. Excellent content. | External AI assistants (Claude Code, Cursor, Copilot) have no grounding. ~8 deploy iterations to get our first workflow passing. | Built our own skill (21 files). 60% unique content, 40% addendum to built-in. |
 | 6 | **A2A proxy not declarative config** | Can't manage full mesh as code. | Deferred A2A. Native agent instead. |
-| 7 | **AsyncAPI export removed from EP MCP** | Can't export event designs from harness. | Local generation script. |
+| 7 | **AsyncAPI export broken in EP MCP** — the `getAsyncApiForApplicationVersion` tool calls a deprecated endpoint (`/asyncApi`, removed Jan 2026). The replacement (`/exports/asyncAPI`) exists in the Cloud API but isn't exposed in the MCP server. Returns 404. | Can't export event designs from harness. EP MCP can create but not export. | Local script (`scripts/generate-asyncapi.py`) generates AsyncAPI from EP data. |
 
 ### Minor (workaround exists)
 
@@ -47,7 +47,7 @@ evals (sam eval). ~90% harness-driven, ~10% manual (account creation, API keys, 
 | 9 | `sam` not on PATH after install | Manual alias |
 | 10 | Model `apiBase` not in schema example | Trial and error |
 | 11 | `developer` as both serviceTypeId and serviceClassId | Documented valid combos |
-| 12 | HITL requires interactive session (no entrypoint HITL) | Demo via chat; E2E via entrypoint separately |
+| 12 | HITL requires interactive session — entrypoint-triggered workflows run as `system:default` with no user session, so HITL approval cards have nowhere to appear. Tool executes without gating. | Demo HITL via desktop app chat; event-driven flow via entrypoint separately. For production: Slack/Teams entrypoint has a session. |
 | 13 | Manifest variables > env (can't override) | Use env only, not manifest variables block |
 | 14 | `output_schema_override` on workflow nodes, not agent YAML | Documented in constitution |
 
