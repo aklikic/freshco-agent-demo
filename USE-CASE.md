@@ -57,9 +57,9 @@ flowchart TD
 - Eval: 5/5 pass, 100% excellent
 - 38 success criteria defined, majority verified
 
-## SDD-generated docs
+## How we built it
 
-Built using the [SDD methodology](docs/sdd-methodology.md).
+Built using the [SDD methodology](docs/sdd-methodology.md) — harness-driven, spec-first.
 
 | File | Purpose |
 |------|---------|
