@@ -650,6 +650,33 @@ sam task send --insecure "Run the stockout-firefighter workflow with this event:
 - After multiple denials, the workflow cancels
 - Fix: tune prompt to accept denial on first try — "if submit_transfer is denied, return denied immediately"
 
+**Eval framework — complete findings:**
+
+sam eval run workflow:
+- `targetWorkflow` in experiment config targets a deployed workflow
+- Dataset uses CSV sidecar with `prompt` and `expected_response` columns
+- Workflow examples: prompt column contains the JSON payload (matches input_schema)
+- LLM judge evaluator: grades response quality with choice scores (excellent/acceptable/poor/fail)
+- Built-in evaluators available: `Workflow Path` (route check), `Output Facts` (output check)
+- `sam eval run <experiment> --url http://localhost:8800` triggers the run
+- Results show per-example pass/fail + overall pass rate
+
+HITL in eval — the problem and workaround:
+- HITL nodes fail immediately in eval: "A node asked for human input"
+- toolsetConfigs HITL is sticky — leaks across agents sharing a toolset (platform bug)
+- Variable-based toggle (${HITL_ENABLED}) doesn't work: manifest variables > env precedence
+- Even after clearing toolsetConfigs from all agents, HITL still triggered on shared toolset
+- **Working workaround:** separate eval agent with NO toolset — returns hardcoded "approved"
+- Two agents: `approval-agent` (production, with HITL) + `approval-agent-eval` (eval, no tools)
+- Two workflows: `stockout-firefighter` (production) + `stockout-firefighter-eval` (eval)
+- One experiment: `stockout-regression` targets the eval workflow
+
+Stub data lesson:
+- Incomplete stub data causes failures that look like agent quality issues
+- All SKUs in test cases MUST have matching stub data (inventory + sales rates + source store)
+- SHP-HIGH-003 (6 SKUs) failed as "poor" because 4 SKUs had no sales rates → 0 projected sales
+- After adding complete stub data: 5/5 pass, 100%, all excellent
+
 **HITL config is sticky/leaky across agents sharing a toolset (platform bug):**
 - Setting `toolsetConfigs.hil` on agent A persists on the platform
 - Clearing it from YAML and re-applying warns "clears toolsetConfigs"

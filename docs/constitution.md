@@ -189,6 +189,19 @@ Level 2: Workflow eval          sam eval with targetWorkflow + Workflow Path eva
 Level 3: Model comparison      sam eval with models field (Gemini Pro vs Flash)
 ```
 
+### Eval + HITL workaround
+- HITL nodes fail immediately in eval (by design — no human in CI)
+- toolsetConfigs HITL is sticky/leaky across agents sharing a toolset (platform bug)
+- **Working pattern:** separate eval agent (no toolset, returns hardcoded "approved") +
+  separate eval workflow + experiment targets the eval workflow
+- Two agents: `approval-agent` (HITL) + `approval-agent-eval` (no tools)
+- Two workflows: `stockout-firefighter` (production) + `stockout-firefighter-eval` (eval)
+
+### Stub data completeness
+- All SKUs in test cases MUST have matching stub data
+- Missing stub data returns 0 → agent sees "safe" when it should see "at risk"
+- Failure looks like a prompt quality issue but is actually data incompleteness
+
 ### HITL deterministic testing
 - Approve: `sam task send --hil-auto-approve --agent approval-agent "..."` → decision=approved
 - Deny: `sam task send --agent approval-agent "..."` (blocks) → `sam task send --hil-deny <file>` → decision=denied
