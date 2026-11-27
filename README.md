@@ -54,8 +54,9 @@ for building other Agent Mesh use cases.**
 
 | Doc | Purpose |
 |-----|---------|
-| [constitution.md](docs/sdd/constitution.md) | Development rules distilled from every failure — 8 sections covering project structure, agents, workflows, toolsets, HITL, entrypoints, testing, deploy |
-| [setup-log.md](docs/sdd/setup-log.md) | Detailed Phase 0-5 build log — every command, error, fix, and DX finding |
+| **[BUILD-YOUR-OWN.md](docs/sdd/BUILD-YOUR-OWN.md)** | **Start here — step-by-step guide for building a new use case** |
+| [constitution.md](docs/sdd/constitution.md) | Development rules distilled from every failure — 8 sections |
+| [setup-log.md](docs/sdd/setup-log.md) | Detailed build log — every command, error, fix, and DX finding |
 
 ### Agent Mesh Skill for Claude Code
 The `.claude/skills/agent-mesh/` directory contains a working skill with 10 reference
