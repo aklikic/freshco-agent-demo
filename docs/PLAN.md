@@ -370,9 +370,39 @@ pie title Where work happens
 | Broker MCP partition key config? | Yes — `create-queue` tool accepts `partitionCount` in `queueConfig`. | P3 |
 | A2A proxy: YAML or UI? | **REST API or UI only** — not a declarative config kind. | P4 |
 
-## Open questions — still unanswered
-- Which Agent Mesh features are Enterprise-only (eval UI, token budgets)?
-- Can `sam eval` test workflow paths (not just agent responses)?
-- How do we test real HITL in the workflow? Does `hil.require_approval: true` on the
-  toolset config show an approval card when called from a workflow `type: agent` node?
-  Can `sam task send --hil-approve/--hil-deny` test it programmatically?
+## Open questions — now answered (all 3 researched)
+
+### Q1: Enterprise-only features?
+**Answer:** Budgets and evals are available in the desktop/Community edition.
+- **Budgets:** Desktop has the Agent Mesh budget (deployment-wide limit) but NOT user budgets.
+  One budget applies to the single desktop user. Can set limit and alert threshold.
+- **Evals:** `sam eval run`, Experiment Lab, datasets, evaluators all available.
+  Workflow evaluation is Early Access but available in desktop.
+- **RBAC:** Enterprise-only (confirmed earlier).
+
+### Q2: Can `sam eval` test workflow paths?
+**Answer: Yes — workflow evaluation is an Early Access feature.**
+- Experiment config: `targetWorkflow: stockout-firefighter` (instead of `targetAgent`)
+- Evaluators can grade: workflow output, route taken (which branch of switch), per-node I/O
+- **Trajectory** logged: each node's type, status, input/output, tools called, branch selected
+- Built-in evaluators: `Workflow Path` (checks route), `Output Facts` (checks output)
+- Can compare models: `models` field runs the workflow on different LLMs side-by-side
+- Dataset examples use `inputData` (structured JSON matching `input_schema`) not just prompts
+- **Limit:** input files not supported, only `inputData`
+
+### Q3: How does HITL work in workflow evals?
+**Answer: HITL nodes fail immediately during eval runs — by design.**
+- "A node that asks a person for input cannot get an answer during a run, so Agent Mesh
+  fails the node immediately instead of waiting until the run reaches its time limit."
+- If workflow stops on failure: trial ends as "Run stopped at approval step"
+- If `fail_fast: false`: workflow continues, trial graded as partial failure
+- **Implication for us:** Our eval dataset should test the HIGH path without real HITL.
+  Options:
+  1. Keep `submit_transfer` stubbed (always returns approved) — eval tests the full path
+  2. Set `fail_fast: false` on the workflow — eval captures partial results before HITL
+  3. Test approval logic separately via agent-level eval on the ApprovalAgent
+
+**Recommended approach:** Keep tools stubbed for eval (option 1). The eval tests that
+the workflow routes correctly and produces the right output. Real HITL is a manual demo
+step, not an automated test. The approval-router logic (cost threshold, role check) is
+tested via agent-level eval on the ApprovalAgent separately.
