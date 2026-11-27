@@ -71,6 +71,26 @@ flowchart TD
 The harness MUST stop and present work for human review at these gates.
 Do NOT proceed past a gate without explicit approval.
 
+**The human decides what to defer, not the harness:**
+- Never defer, skip, or deprioritize a task, criterion, or phase without asking at a gate.
+- Never silently work around a blocker — stop and explain the problem.
+- Never mark something as "done later" or "out of scope" without human approval.
+- If the harness encounters something it can't do, present it at the next gate with options.
+
+### Ad-hoc gate: complexity or repeated failure
+
+If a task takes more than 2-3 attempts, requires a non-obvious workaround, or the harness
+is unsure how to proceed, **trigger an ad-hoc human gate**. Present:
+
+1. **What was attempted** — the approaches tried and why each failed
+2. **Root cause** — what's blocking progress (platform limitation, missing info, ambiguity)
+3. **Options** (2-3) — each with trade-offs, e.g.:
+   - Option A: workaround X (fast, but adds tech debt)
+   - Option B: alternative approach Y (cleaner, but more work)
+   - Option C: defer and document as a gap
+
+The human picks the path. Do not loop on a failing approach — escalate early.
+
 ### Gate 1: Spec review
 **When:** after generating `sdd/spec.md`
 **Present to human:**

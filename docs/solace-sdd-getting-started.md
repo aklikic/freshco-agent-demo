@@ -21,6 +21,93 @@ claude
 
 The skill detects no `sdd/spec.md` → starts the SDD flow → scaffolds from templates → goes.
 
+## What to prepare
+
+The more context you provide upfront, the better the generated spec. The harness will ask
+clarifying questions for anything missing, but providing these inputs saves iterations:
+
+| Input | Example (FreshCo demo) |
+|-------|----------------------|
+| **Trigger event** | Delivery truck to store 042 is 3 hours late |
+| **Business problem** | Perishable products will stock out before the truck arrives |
+| **Decision logic** | Check inventory levels + sales rates → which SKUs run out first? |
+| **Action** | Propose a store-to-store transfer from the nearest store with surplus |
+| **Approval** | Store manager approves ≤ €500, regional manager above that |
+| **Downstream systems** | WMS receives transfer command, executes pick-and-ship |
+| **Data sources** | Inventory DB, sales rate history, store directory |
+| **Severity / routing** | Low (no risk) → log only; medium → auto-approve; high → human approval |
+| **Resilience** | Partitioned queue (order per store), DMQ after 3 retries, 10 min TTL |
+
+You can provide this as a paragraph, a bullet list, or just describe the scenario and let
+the harness ask follow-up questions.
+
+## Best practices by phase
+
+### Spec (Phase 1) — what to build
+
+The spec is technology-agnostic. It defines the business problem, not the Solace implementation.
+
+1. **One agent = one decision.** If an agent assesses risk *and* proposes a fix, split it.
+   Smaller agents are easier to test, eval, and replace. We split ImpactAgent (assess) from
+   ReplenishmentAgent (propose) — each has focused tests and clear success criteria.
+
+2. **Specify approval thresholds explicitly.** "Human approves" is too vague. "Store manager
+   approves ≤ €500, regional manager above that" is testable.
+
+3. **Define severity / routing paths upfront.** Each path through the workflow needs its own
+   integration test case and eval dataset row. Missing paths = untested logic.
+
+4. **Define structured output per agent.** Specify the exact JSON contract each agent returns.
+   Without it, agents return free text and downstream logic can't parse the output.
+
+5. **Use concrete example payloads, not just schemas.** A JSON schema says `quantity: integer`.
+   An example says `"quantity": 40`. Examples catch ambiguities schemas miss and become the
+   basis for test cases and eval datasets.
+
+6. **List all data sources and expected schemas.** Agents need tools, tools need data. If the
+   data source isn't specified, the tool implementation will be guesswork.
+
+7. **Include resilience requirements.** What happens when a consumer crashes? When a message is
+   duplicated? When an agent times out? These are testable scenarios, not afterthoughts.
+
+8. **Every success criterion must map to a test.** If you can't describe how to verify it,
+   rewrite it until you can. The spec template enforces this with test type, method, and
+   passing condition columns.
+
+9. **Distinguish correctness from quality.** Deterministic tests verify correctness
+   (*does approve → publish?*). Evals verify quality (*are the right SKUs identified?*).
+   Both are needed — they test different things.
+
+### Plan (Phase 2) — how to build it
+
+The plan is Solace-specific. It maps spec requirements to Solace capabilities and decisions.
+
+10. **Define the topic taxonomy convention.** A convention like
+    `{domain}/{entity}/{verb}/{country}/{storeId}/{id}` drives topic names, queue subscriptions,
+    and fan-out patterns. Changing it later means rewriting entrypoints, queues, and simulators.
+
+11. **Design fan-out subscribers.** The primary workflow consumes the trigger event,
+    but who else needs it? Analytics? Audit? Monitoring? Each subscriber = a queue with its
+    own subscription. Missing a subscriber means re-publishing events later.
+
+12. **Decide real vs stubbed data.** Can tools access the data source? The Agent Mesh STR
+    sandbox blocks host filesystem access on desktop. Plan for stubbed data if developing
+    locally — and design stubs that cover all test cases.
+
+13. **Plan where structured output is configured.** The spec defines the contract; in Agent
+    Mesh, `output_schema_override` goes on workflow nodes, not agent YAML. This is a common
+    gotcha — document it in the plan.
+
+14. **Plan HITL scope and limitations.** HITL is per-toolset, not per-agent. Entrypoint-triggered
+    workflows skip HITL silently. Evals need a separate agent/workflow without HITL. Plan for
+    these constraints upfront.
+
+### Tasks + Build (Phase 3-5) — tracking
+
+15. **Keep the traceability matrix updated.** During Phase 3 (Tasks), every criterion gets a
+    task. During Phase 5 (Test), every task gets a passing test. The matrix tracks this
+    end-to-end: criterion → task → test → status.
+
 ## The SDD flow
 
 The skill drives 6 phases with **5 human gates** where the harness stops and asks for approval.
@@ -53,6 +140,9 @@ Phase 5: Test + Eval
 ```
 
 Each gate presents the work and asks for explicit approval before proceeding.
+**The harness never defers, skips, or deprioritizes anything without asking you first.**
+If it hits a blocker or gets stuck (2-3 failed attempts), it triggers an ad-hoc gate:
+explains what was tried, why it failed, and presents 2-3 options. You pick the path.
 
 ## What the harness does vs. what you do
 

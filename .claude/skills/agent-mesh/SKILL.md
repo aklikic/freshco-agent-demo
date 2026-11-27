@@ -32,7 +32,14 @@ You have access to Solace Agent Mesh development guidance grounded in real build
 ## SDD workflow with human gates
 
 Read `references/sdd-workflow.md` for the full workflow diagram and gate definitions.
-**You MUST stop at each human gate and ask for approval before proceeding.**
+
+**Non-negotiable rules:**
+- **Stop at every human gate** and ask for approval before proceeding.
+- **Never defer, skip, or deprioritize** a task, criterion, or phase without explicit human approval at a gate.
+- **Never mark something as "done later"** — if it can't be done now, stop and ask.
+- If you encounter a blocker, **stop and explain** — don't silently work around it.
+- **If a task takes more than 2-3 attempts or requires a non-obvious workaround, trigger an ad-hoc gate.** Present: what you tried, why it failed, and 2-3 options to proceed. The human picks the path.
+- The human decides what to defer, not the harness.
 
 ## Visualization rules
 
@@ -88,31 +95,94 @@ Check prerequisites and scaffold the project from bundled templates:
 Read `references/project-structure.md` for the full config repo layout.
 
 ### Phase 1: Specify
-Ask the user: **"Describe your use case in one paragraph — what event triggers what action?"**
-Then generate `sdd/spec.md` with:
+Ask the user to provide (or answer questions about) the following **spec inputs**:
+
+| Input | Question | Why it matters |
+|-------|----------|---------------|
+| **Trigger event** | What event starts the process? (e.g. "truck delayed", "order placed", "sensor alert") | Defines the entrypoint and first topic |
+| **Business problem** | What pain does this solve? Who feels it? What's the cost of inaction? | Frames the scenario and success criteria |
+| **Decision logic** | What does the system need to figure out? What data drives the decision? | Defines agents, tools, and read models |
+| **Action** | What action does it propose? (e.g. "transfer stock", "cancel order", "dispatch crew") | Defines the output event and downstream command |
+| **Approval** | Does a human need to approve? Who? Are there value/role thresholds? | Determines HITL config and approval-router logic |
+| **Downstream systems** | What system executes the action? (e.g. WMS, ERP, ticketing) | Defines consumers and output queues |
+| **Data sources** | Where does the decision data live? (DB, API, static rules) | Determines tool implementation (real vs stubbed) |
+| **Severity / routing** | Are there different paths based on severity or type? | Defines workflow switch nodes |
+| **Resilience** | What happens on failure? Retry? Dead-letter? Timeout? | Defines queue config and error handling |
+
+The user can provide this as a paragraph, a list, or answer iteratively. If information is
+missing, ask clarifying questions before generating the spec. Don't assume — ask.
+
+Then generate `sdd/spec.md` using `templates/spec.md.template`. The spec is **technology-agnostic** — what to build, not how. Enforce:
+
 - Business problem → Desired outcome → Scenario
 - Event Storming (Mermaid: events, commands, actors, read models)
-- Data model → Events (boundary + internal, with schemas)
-- Agents (trigger, command, input, output, tools)
-- Success criteria (functional, agent-level, integration, governance, eval)
+- Data model → Events (boundary + internal, with schemas + **concrete example payloads**)
+- Agents — **one agent = one decision**. Split if an agent does two things.
+- Structured output per agent — the JSON contract each agent returns
+- Approval thresholds — explicit and testable, not vague
+- All data sources listed with expected schemas
+- All severity / routing paths defined (each needs its own test)
+- Resilience requirements (crash, duplicate, timeout — testable, not afterthoughts)
+- **Success criteria with test mapping** — every criterion must specify:
+  - **Test type**: which level of the testing pyramid verifies it
+  - **Test method**: the exact command or script
+  - **Passing condition**: what "pass" looks like
+- If a criterion can't be mapped to a test, rewrite it until it can
+
+🔒 **GATE 1: Stop.** Present the spec to the user. Ask: "Does this spec match your use case?
+Any events, agents, or criteria to add/change?" Do NOT proceed to the plan without approval.
 
 ### Phase 2: Plan
-Generate `sdd/plan.md`: map spec requirements to Solace capabilities.
-Design decisions, architecture diagram, harness-vs-console tracker.
+Generate `sdd/plan.md` by **systematically deriving from the spec**. The plan is **Solace-specific** — how to build it.
+
+**Derivation rules — walk the spec, map each element:**
+
+| Spec element | Plan output |
+|-------------|-------------|
+| Each **boundary event** | → topic name (using taxonomy convention), queue, subscription |
+| Each **fan-out consumer** in Event Storming | → additional queue with subscription to same topic |
+| Each **agent** | → agent YAML config, model assignment, toolset reference |
+| Each agent's **tools** | → toolset implementation (real vs stubbed, based on STR constraints) |
+| Each agent's **structured output** | → `output_schema_override` on the workflow node (not agent YAML) |
+| Each **routing path** (severity/type) | → workflow switch node with conditions |
+| Each **approval rule** | → HITL config: per-toolset scoping, threshold logic in custom tool |
+| Each **resilience requirement** | → queue config (partitioned, DMQ, TTL, retry) |
+| Each **downstream system** | → consumer implementation, output queue |
+
+**Additional plan sections:**
+- Architecture diagram (Mermaid) — derived from Event Storming + queues
+- Design decisions (Dn) — document each trade-off with rationale
+- Topic taxonomy convention — define once, drives all topic names
+- HITL scope and limitations — entrypoint sessions, eval workarounds
+- Harness-vs-console tracker — what's automated vs manual
+- Gaps identified — anything the spec requires that Solace can't do (yet)
+
+**Checkpoint:** every spec element should appear in the plan. If something from the spec
+has no plan mapping, either the spec has unnecessary detail or the plan is incomplete.
+
+🔒 **GATE 2: Stop.** Present the plan to the user. Ask: "Does this plan look right?
+Any design decisions to change?" Do NOT proceed to tasks without approval.
 
 ### Phase 3: Tasks
 Generate `sdd/tasks.md`: dependency-ordered, exit criteria per task.
+**Every success criterion from the spec must have a task that implements its test.**
+Generate a traceability matrix (criterion → task → test command → status) in the spec.
+
+🔒 **GATE 3: Stop.** Present the tasks to the user. Ask: "Are the phases and priorities right?
+Ready to start building?" Do NOT proceed to implementation without approval.
 
 ### Phase 4: Build
 Drive implementation phase-by-phase:
 - Event design via EP MCP
 - Code from spec (simulators, consumers, seed data)
+- 🔒 **GATE 4:** Before creating/modifying broker queues — present changes, get approval
 - Infrastructure via Broker MCP (queues, subscriptions)
 - Agents + workflow + toolsets + entrypoint via `sam config apply`
 
 ### Phase 5: Test + Eval
 - Testing pyramid: toolset validate → agent test → HITL test → E2E
 - Eval: dataset + evaluator + experiment → `sam eval run`
+- 🔒 **GATE 5:** Present eval results. "X/Y pass. Accept, or fix and re-run?"
 
 ## Routing — find the reference by your question
 

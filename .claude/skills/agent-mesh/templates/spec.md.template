@@ -88,17 +88,50 @@ Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}`
 
 ## 11. Success criteria
 
+> Every criterion MUST map to a concrete test or eval. If it can't be tested, rewrite it
+> until it can. The implementation is not complete until every criterion has a passing test.
+
 ### Functional
-{{Table: #, Criterion, How to verify, Harness-testable?}}
+| # | Criterion | Test type | Test method | Passing condition |
+|---|-----------|-----------|-------------|-------------------|
+{{FOR EACH: deterministic checks — does the system do the right thing?}}
+
+Test types:
+- `toolset-validate` — `sam toolset validate` (schema only, no LLM)
+- `agent-unit` — `sam task send --agent <name> "input"` → assert output contains X
+- `hitl-approve` — `sam task send --hil-auto-approve` → assert approved
+- `hitl-deny` — `sam task send` + `--hil-deny` → assert denied
+- `workflow-e2e` — `sam task send` to workflow → assert full output
+- `broker-e2e` — simulator → broker → entrypoint → workflow → result
+- `infra-check` — `scripts/verify-infra.sh` or Broker MCP query
 
 ### Agent-level
-{{Table: per-agent boundary condition tests}}
+| # | Agent | Input | Expected output | Test type |
+|---|-------|-------|----------------|-----------|
+{{FOR EACH agent: boundary conditions — what does each agent do given specific input?}}
 
 ### Integration
-{{Table: full workflow path tests}}
+| # | Path | Trigger | Expected result | Test type |
+|---|------|---------|----------------|-----------|
+{{FOR EACH workflow path: high, medium, low severity — does the right path execute?}}
 
 ### Governance
-{{Table: token tracking, budgets, RBAC, audit}}
+| # | Criterion | Test method | Passing condition |
+|---|-----------|-------------|-------------------|
+{{Table: token tracking, budgets, RBAC, audit — with concrete verification steps}}
 
-### Evaluation
-{{Table: eval dataset, evaluators, experiments}}
+### Evaluation (quality)
+| # | Criterion | Dataset case | Evaluator | Passing score |
+|---|-----------|-------------|-----------|---------------|
+{{FOR EACH eval case: maps to a row in the dataset CSV. Evaluator grades quality, not correctness.}}
+
+Eval cases cover quality: *are the right SKUs identified?* *is severity correct?* *is the
+transfer proposal reasonable?* Deterministic tests cover correctness: *does approve → publish?*
+
+### Traceability matrix
+
+> Generated during Phase 3 (Tasks). Every criterion gets a task that implements its test.
+
+| Criterion | Task | Test file / command | Status |
+|-----------|------|-------------------|--------|
+{{FILLED DURING BUILD: maps each criterion to the task that tests it}}
