@@ -65,12 +65,11 @@ flowchart TD
 | [sdd/plan.md](sdd/plan.md) | How we built it — Solace architecture, 8 design decisions |
 | [sdd/tasks.md](sdd/tasks.md) | Ordered tasks across 8 phases |
 
-## Other docs
+## Build evidence
 
 | File | Purpose |
 |------|---------|
-| [presentation/demo-script.md](presentation/demo-script.md) | Demo beats (conference 6min, DevEx 20min, business 10min) |
-| [setup-log.md](setup-log.md) | Build evidence — every command, error, fix, DX finding |
+| [setup-log.md](setup-log.md) | Every command, error, fix, and DX finding from the build |
 
 ## Implementation
 
