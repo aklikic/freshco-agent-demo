@@ -37,7 +37,7 @@ The Agent Mesh development skill — copy it to any project and start building.
 | What | Where |
 |------|-------|
 | Skill (21 files) | [.claude/skills/agent-mesh/](.claude/skills/agent-mesh/) |
-| How to use it | [GETTING-STARTED.md](docs/GETTING-STARTED.md) |
+| How to use it | [solace-sdd-getting-started.md](docs/solace-sdd-getting-started.md) |
 
 ```bash
 # Start a new project — just copy the skill
