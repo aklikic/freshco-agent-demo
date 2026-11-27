@@ -650,6 +650,15 @@ sam task send --insecure "Run the stockout-firefighter workflow with this event:
 - After multiple denials, the workflow cancels
 - Fix: tune prompt to accept denial on first try — "if submit_transfer is denied, return denied immediately"
 
+**HITL config is sticky/leaky across agents sharing a toolset (platform bug):**
+- Setting `toolsetConfigs.hil` on agent A persists on the platform
+- Clearing it from YAML and re-applying warns "clears toolsetConfigs"
+- But a NEW agent B using the same toolset STILL triggers HITL
+- Both agents show `toolsetConfigs: []` and toolset shows `config: {}`
+- Yet `hil-approval` requests are generated during eval
+- This is a platform bug — HITL state leaks across agents via shared toolset
+- Workaround: use a separate toolset for eval, or don't use HITL tools in eval agent
+
 **Deterministic vs eval testing distinction:**
 - **Deterministic:** tests the mechanical flow — approve → TransferRequested, deny → TransferDenied
   Tested with `--hil-auto-approve` and `--hil-deny` flags
