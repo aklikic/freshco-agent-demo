@@ -27,7 +27,7 @@ The FreshCo demo — a complete, working Agent Mesh solution you can run and stu
 
 | Doc | Purpose |
 |-----|---------|
-| [demo-script.md](docs/demo-script.md) | DevEx (20 min) and business (10 min) demo scripts |
+| [demo-script.md](presentation/demo-script.md) | DevEx (20 min) and business (10 min) demo scripts |
 | [setup-log.md](setup-log.md) | Build evidence — every command, error, fix, DX finding |
 
 ### 2. Reusable Skill
