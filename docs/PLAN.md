@@ -373,3 +373,6 @@ pie title Where work happens
 ## Open questions — still unanswered
 - Which Agent Mesh features are Enterprise-only (eval UI, token budgets)?
 - Can `sam eval` test workflow paths (not just agent responses)?
+- How do we test real HITL in the workflow? Does `hil.require_approval: true` on the
+  toolset config show an approval card when called from a workflow `type: agent` node?
+  Can `sam task send --hil-approve/--hil-deny` test it programmatically?
