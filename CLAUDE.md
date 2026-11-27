@@ -10,12 +10,13 @@ Two demo modes share one codebase:
 - **Business demo (~5–15 min, buyers/execs):** run the event-driven agent flow end to end.
 
 See:
-- `docs/spec.md` — what we're building (technology-agnostic)
-- `docs/PLAN.md` — how we're building it (Solace-specific architecture + decisions)
-- `docs/tasks.md` — ordered implementation tasks with exit criteria
-- `docs/demo-script.md` — DevEx and business demo scripts
-- `docs/constitution.md` — development rules distilled from real build experience
-- `docs/setup-log.md` — detailed Phase 0-4 build log with DX findings
+- `docs/use-case/spec.md` — what we're building (technology-agnostic)
+- `docs/use-case/PLAN.md` — how we're building it (Solace architecture + decisions)
+- `docs/use-case/tasks.md` — ordered implementation tasks with exit criteria
+- `docs/use-case/demo-script.md` — DevEx and business demo scripts
+- `docs/sdd/constitution.md` — development rules distilled from real build experience
+- `docs/sdd/setup-log.md` — detailed build log with DX findings
+- `docs/feedback/solace-sdd-proposal.md` — product feedback for Solace
 
 ## Scenario (fictional — never use a real retailer's name, logo or data)
 FreshCo is a fictional Dutch grocery chain. A delivery truck to **store 042** is 3 hours late.
@@ -67,7 +68,7 @@ Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}` — defined in `
 
 ## Honest limitations to state if asked (credibility > hype)
 
-> Full gap analysis with workarounds in `docs/PLAN.md` "Gaps identified" section.
+> Full gap analysis with workarounds in `docs/use-case/PLAN.md` "Gaps identified" section.
 
 - No documented durable execution / checkpoint-resume for workflows → use idempotent steps;
   Temporal/Restate for long-running money-moving processes.

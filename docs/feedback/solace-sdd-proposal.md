@@ -2,7 +2,7 @@
 
 > Based on building the FreshCo Stock-out Firefighter demo end-to-end with
 > Claude Code + Solace Agent Mesh + MCP servers. Every recommendation is
-> grounded in a real friction point documented in `docs/setup-log.md`.
+> grounded in a real friction point documented in `docs/sdd/setup-log.md`.
 
 ## Part 1 — The DX coverage gap
 
