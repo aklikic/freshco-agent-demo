@@ -109,38 +109,32 @@ flowchart LR
 
 ### Critical (blocks development)
 
-1. **Token invalidation** — org-level session exclusivity. Concurrent API
-   clients using different tokens invalidate each other. Required 4+ token
-   regenerations during setup. Most disruptive DX issue.
-
-2. **STR sandbox blocks host filesystem** — custom tools can't access local
-   files. `execute_sql_query` STR binary only in production/K8s, not desktop.
-   Workaround: stub data or use SQL connector.
-
-3. **HITL config sticky across agents** — `toolsetConfigs.hil` set on one
-   agent persists and affects other agents using the same toolset, even after
-   clearing. Required separate eval agent/workflow as workaround.
+| # | Problem | Impact | Our workaround |
+|---|---------|--------|----------------|
+| 1 | **Token invalidation** — org-level session exclusivity. Concurrent API clients using different tokens invalidate each other. | Required 4+ token regenerations during setup. Most disruptive DX issue. | Separate tokens per consumer (`SOLACE_EP_TOKEN` for EP MCP, `SOLACE_CLOUD_TOKEN` for REST API). Wrapper script (`scripts/ep-mcp.sh`) sources `.env` as single source of truth. |
+| 2 | **STR sandbox blocks host filesystem** — custom tools can't access local files. `execute_sql_query` STR binary only in production/K8s, not desktop. | Tools that need data can't access it. Blocking for any data-driven agent. | Stubbed tools with hardcoded demo data embedded in the Python code. No external file access needed. |
+| 3 | **HITL config sticky across agents** — `toolsetConfigs.hil` set on one agent persists and affects other agents using the same toolset, even after clearing. | Eval runs fail because HITL blocks without a human. Can't toggle HITL for testing vs production. | Separate eval agent (no toolset, returns hardcoded "approved") + separate eval workflow. Two agents, two workflows for the same logic. |
 
 ### Significant (adds friction)
 
-4. **No Agent Mesh MCP server** — all interaction via CLI (`sam`). Broker MCP
-   has 54 tools; EP MCP has CRUD + AsyncAPI. Agent Mesh has nothing.
-
-5. **Built-in skills locked in desktop app** — 30 skills exist but aren't
-   available to external AI coding assistants.
-
-6. **A2A proxy not declarative config** — must use UI or REST API. Can't
-   manage the full mesh as code.
-
-7. **AsyncAPI export removed from EP MCP** — deprecated endpoint removed
-   Jan 2026, replacement not in MCP server.
+| # | Problem | Impact | Our workaround |
+|---|---------|--------|----------------|
+| 4 | **No Agent Mesh MCP server** — Broker MCP has 54 tools; EP MCP has CRUD. Agent Mesh has nothing. | Must shell out to `sam` CLI and parse text output. No structured responses. | Skills with CLI reference docs (`references/sam-cli.md`) guide Claude Code on exact commands and expected output. Works but clunky. |
+| 5 | **Built-in skills locked in desktop app** — 30 excellent skills exist but aren't available to external AI coding assistants. | Claude Code/Cursor users guess at config structure. ~8 deploy iterations to get workflow passing. | Built our own skill (`.claude/skills/agent-mesh/`) — 10 reference files. 60% unique content, 40% addendum to built-in skills. |
+| 6 | **A2A proxy not declarative config** — must use UI or REST API. | Can't manage the full mesh as code. The cross-framework interop piece is manual. | Deferred A2A (T44). ReplenishmentAgent runs as native Agent Mesh agent. Swap to LangGraph later via UI. |
+| 7 | **AsyncAPI export removed from EP MCP** — deprecated endpoint removed Jan 2026, replacement not exposed in MCP server. | Can't export event designs from the harness. | Local script (`scripts/generate-asyncapi.py`) generates AsyncAPI specs from Event Portal data. |
 
 ### Minor (workaround exists)
 
-8. **`log_message` builtin not in desktop STR** — had to replace with agent node.
-9. **`sam` not on PATH** — desktop installer doesn't add alias.
-10. **Model `apiBase` not in schema example** — discovered by trial and error.
-11. **Toolset naming** — `developer` as both serviceTypeId and serviceClassId.
+| # | Problem | Our workaround |
+|---|---------|----------------|
+| 8 | `log_message` builtin not in desktop STR | Replaced with `type: agent` node |
+| 9 | `sam` not on PATH after install | Manual alias: `alias sam='"/Applications/Solace Agent Mesh.app/Contents/MacOS/sam-desktop"'` |
+| 10 | Model `apiBase` not in schema example | Discovered by trial and error. Documented in constitution. |
+| 11 | `developer` as both serviceTypeId and serviceClassId | Documented the valid combinations in setup-log. |
+| 12 | HITL requires interactive session (no entrypoint HITL) | Demo HITL via desktop app chat; event-driven flow via entrypoint separately. |
+| 13 | Manifest variables take precedence over env (can't override) | Don't put toggleable values in manifest `variables:` block — use env only. |
+| 14 | `output_schema_override` goes on workflow nodes, not agent YAML | Documented in constitution and skill. Not obvious from docs. |
 
 ## Part 5 — Competitive positioning
 
