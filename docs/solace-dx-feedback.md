@@ -11,7 +11,7 @@ evals (sam eval). ~90% harness-driven, ~10% manual (account creation, API keys, 
 
 ## What works well
 
-- **Broker MCP (54 tools)** — queue creation, subscription management, all from Claude Code
+- **Broker MCP (60 tools)** — queue creation, subscription management, all from Claude Code
 - **Event Portal MCP** — domain/event/schema CRUD works (AsyncAPI export is broken — see below)
 - **sam config plan/apply** — declarative config is solid, deploy sequence is clear
 - **sam eval** — workflow evaluation (Early Access) with LLM judge, 5/5 pass on our dataset
@@ -22,6 +22,9 @@ evals (sam eval). ~90% harness-driven, ~10% manual (account creation, API keys, 
 - **Local-to-production path** — same `sam config apply`, same broker config, same queues.
   What runs on the desktop deploys to Solace Cloud with multi-region HA, RBAC, budgets.
   Almost zero ops — the platform manages scaling, broker infrastructure, and agent runtime.
+- **CI/CD foundations** — `--target` + `SAM_PLATFORM_TOKEN` for environment promotion,
+  `sam eval run --threshold` exits non-zero (designed for pipelines), `sam doctor` for
+  connectivity preflight, `sam config pull` to export live state. See [ci-cd.md](ci-cd.md).
 
 ## Friction points
 
@@ -37,7 +40,7 @@ evals (sam eval). ~90% harness-driven, ~10% manual (account creation, API keys, 
 
 | # | Problem | Impact | Our workaround |
 |---|---------|--------|----------------|
-| 4 | **No Agent Mesh MCP server** — Broker MCP has 54 tools, EP MCP has CRUD. Agent Mesh has zero MCP tools. | Claude Code must shell out to `sam` CLI and parse text output. No structured responses, no tool discovery. | Built skill with CLI reference docs (`references/sam-cli.md`) listing exact commands and expected output. Works but clunky. |
+| 4 | **No Agent Mesh MCP server** — Broker MCP has 60 tools, EP MCP has CRUD. Agent Mesh has zero MCP tools. | Claude Code must shell out to `sam` CLI and parse text output. No structured responses, no tool discovery. | Built skill with CLI reference docs (`references/sam-cli.md`) listing exact commands and expected output. Works but clunky. |
 | 5 | **30 built-in skills locked in desktop app** — `sam-agent-design`, `sam-workflow-design`, `sam-a2a-agent-design`, `sam-test-harness`, `sam-concepts`, `sam-best-practices`, `sam-docs`, and 23 more. Excellent content. | External AI assistants (Claude Code, Cursor, Copilot) have no grounding. ~8 deploy iterations to get our first workflow passing. | Built our own skill (21 files). 60% unique content, 40% addendum to built-in. |
 | 6 | **A2A proxy not declarative config** | Can't manage full mesh as code. | Deferred A2A. Native agent instead. |
 | 7 | **AsyncAPI export broken in EP MCP** — the `getAsyncApiForApplicationVersion` tool calls a deprecated endpoint (`/asyncApi`, removed Jan 2026). The replacement (`/exports/asyncAPI`) exists in the Cloud API but isn't exposed in the MCP server. Returns 404. | Can't export event designs from harness. EP MCP can create but not export. | Local script (`scripts/generate-asyncapi.py`) generates AsyncAPI from EP data. |
@@ -50,7 +53,7 @@ evals (sam eval). ~90% harness-driven, ~10% manual (account creation, API keys, 
 | 9 | `sam` not on PATH after install | Manual alias |
 | 10 | Model `apiBase` not in schema example | Trial and error |
 | 11 | `developer` as both serviceTypeId and serviceClassId | Documented valid combos |
-| 12 | HITL requires interactive session — entrypoint-triggered workflows run as `system:default` with no user session, so HITL approval cards have nowhere to appear. Tool executes without gating. | Demo HITL via desktop app chat; event-driven flow via entrypoint separately. For production: Slack/Teams entrypoint has a session. |
+| 12 | HITL requires interactive session — entrypoint-triggered workflows run as `system:default` with no user session, so HITL approval cards have nowhere to appear. Tool executes without gating. Related: [HITL incompatible with evals](#remaining-gap-hitl-incompatible-with-evals-and-scheduled-tasks). | Demo HITL via desktop app chat; event-driven flow via entrypoint separately. For production: Slack/Teams entrypoint has a session. |
 | 13 | Manifest variables > env (can't override) | Use env only, not manifest variables block |
 | 14 | `output_schema_override` on workflow nodes, not agent YAML | Documented in constitution |
 
