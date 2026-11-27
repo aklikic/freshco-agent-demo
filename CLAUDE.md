@@ -14,7 +14,7 @@ See:
 - `sdd/plan.md` — how we're building it (Solace architecture + decisions)
 - `sdd/tasks.md` — ordered implementation tasks with exit criteria
 - `docs/demo-script.md` — DevEx and business demo scripts
-- `docs/setup-log.md` — detailed build log with DX findings
+- `setup-log.md` — detailed build log with DX findings
 - `docs/solace-sdd-proposal.md` — product feedback for Solace
 - `.claude/skills/agent-mesh/references/constitution.md` — development rules
 
