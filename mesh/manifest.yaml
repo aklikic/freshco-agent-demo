@@ -17,3 +17,9 @@ resources:
     - transfer-tools
   entrypoints:
     - stockout-trigger
+  datasets:
+    - stockout-cases
+  evaluators:
+    - stockout-judge
+  experiments:
+    - stockout-regression

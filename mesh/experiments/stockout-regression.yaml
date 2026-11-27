@@ -1,0 +1,11 @@
+kind: experiment
+name: stockout-regression
+description: "Regression test for the stockout-firefighter workflow. Runs all test cases and grades output quality."
+spec:
+  datasetId: stockout-cases
+  targetWorkflow: stockout-firefighter
+  evaluatorIds:
+    - stockout-judge
+  primaryEvaluatorId: stockout-judge
+  runsPerExample: 1
+  maxWorkers: 2

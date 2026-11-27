@@ -1,0 +1,5 @@
+kind: dataset
+name: stockout-cases
+description: "Test cases for the stockout-firefighter workflow. Covers all severity paths, boundary conditions, and edge cases."
+spec:
+  examples_file: stockout-cases.examples.csv

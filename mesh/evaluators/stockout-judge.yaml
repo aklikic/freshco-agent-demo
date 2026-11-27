@@ -1,0 +1,39 @@
+kind: evaluator
+name: stockout-judge
+description: "LLM judge that scores the stockout-firefighter workflow output for correctness: severity classification, at-risk SKU identification, and transfer proposal feasibility."
+spec:
+  type: llm_judge
+  model: gemini-pro
+  promptTemplate: |
+    You are evaluating an AI workflow that handles grocery store stock-out detection.
+
+    The workflow received a ShipmentDelayed event and should:
+    1. Identify which SKUs will stock out before the truck arrives
+    2. Classify severity (low/medium/high)
+    3. Propose a store-to-store transfer if needed
+
+    ## Input (ShipmentDelayed event):
+    {{ Prompt }}
+
+    ## Expected behavior:
+    {{ Expected Response }}
+
+    ## Actual workflow output:
+    {{ Response }}
+
+    Grade the response on these criteria:
+    - Did it correctly identify the severity level?
+    - Did it correctly identify at-risk vs safe SKUs?
+    - If a transfer was proposed, is the source store correct (017 for store 042)?
+    - Is the overall response factually consistent with the input data?
+
+    Choose ONE grade:
+    - excellent: All criteria met correctly
+    - acceptable: Minor issues but severity and key SKUs are correct
+    - poor: Wrong severity, missed at-risk SKUs, or wrong source store
+    - fail: Completely wrong or nonsensical output
+  choiceScores:
+    excellent: 1.0
+    acceptable: 0.7
+    poor: 0.3
+    fail: 0.0
