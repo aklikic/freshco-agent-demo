@@ -700,7 +700,7 @@ flowchart TD
 | F2 | Correct at-risk SKUs identified | Compare agent output to manual calculation against seed data | `sam eval` (response match) | — |
 | F3 | Severity classified correctly | Test all 3 levels: low, medium, high | `sam eval` (tool match) | — |
 | F4 | Transfer proposal is feasible | Source store has enough stock; cost correct | `sam eval` (response match + LLM judge) | — |
-| F5 | Approval enforced by role | Store mgr blocked above EUR 500; regional approves | `sam task send --hil-approve/--hil-deny` | AM desktop (approval card) |
+| F5 | Approval enforced by role | Store mgr blocked above EUR 500; regional approves. HITL approve → TransferRequested. HITL deny → TransferDenied. | `sam task send --hil-auto-approve` / `--hil-deny <file>` | AM desktop (approval card) |
 | F6 | Transfer executed exactly once | Replay same event → no duplicate in WMS | Script: publish twice, check WMS logs | — |
 | F7 | Fan-out works | Same event in all 3 queues | Script: publish + check queue depths | Broker console |
 | F8 | Ordering maintained | Two transfers for same store processed in order | Script: publish 2 events, check WMS log order | — |

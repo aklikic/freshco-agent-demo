@@ -37,10 +37,10 @@ git commands on stage — it's assumed, like saving a file.
    workflow DAG in AM desktop to illustrate all three branches._
    _Note: ReplenishmentAgent is native Agent Mesh. LangGraph/A2A swap (T44) demonstrates
    cross-framework interop — same workflow, different agent runtime._
-5. **Human approves (1 min):** approval step in the workflow (currently stubbed — always approves).
+5. **Human approves (1 min):** approval card appears in Agent Mesh desktop app (real HITL wired).
    Show RBAC logic: store manager blocked above €500 (custom approval-router tool), regional manager approves.
-   _Talking point: tool-level HITL is built-in; value-based thresholds are custom logic on top.
-   Real HITL approval card: wire `hil.require_approval: true` on `submit_transfer` tool._
+   Show approve → TransferRequested published. Show deny → TransferDenied, no WMS action.
+   _Talking point: tool-level HITL is built-in; value-based thresholds are custom logic on top._
 6. **Action (1 min):** TransferRequested on partitioned queue → WMS consumes.
 7. **Resilience (1 min):** kill the WMS consumer mid-flow → restart → message redelivered, none lost.
 8. **Governance (2 min):** token usage per agent; Experiment Lab: frontier vs cheaper model scores.

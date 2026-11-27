@@ -38,6 +38,17 @@ Autonomous agents (workflow nodes): "You operate autonomously. Do not ask for cl
 - Use `enum` for categorical fields (severity, decision)
 - Keep schemas flat — deeply nested schemas fail more often
 
+### HITL (Human-in-the-Loop)
+- Configure on the **toolset YAML** under `spec.config.hil.<tool_name>` (unprefixed name)
+- NOT on the agent YAML, NOT with the prefixed `toolset__tool` name
+- `require_approval: true` gates every call to that tool
+- `approval_message` uses Go template syntax: `{{.param_name}}`
+- HITL only works on **agent** tool calls — workflow `type: tool` nodes bypass it
+- Route approval-needing tools through `type: agent` workflow nodes
+- Deterministic test: `sam task send --hil-auto-approve` (approve) or `--hil-deny <file>` (deny)
+- On deny: tool never executes, agent receives denial signal
+- On approve: tool executes normally
+
 ### Model config
 - `modelProvider` references a model by name — the model must exist and have a valid API key
 - Configure API keys in the desktop app Models UI, not just in YAML
@@ -151,24 +162,43 @@ cli = tool_cli(my_tool)
 
 ## 7. Testing pyramid
 
+Two test types: **deterministic** (does it work?) and **eval** (is it good?).
+
+### Deterministic tests (correctness)
 ```
 Level 1: Unit test tools       sam toolset validate (schema only)
 Level 2: Unit test agents      sam task send --agent <name> with known input
-Level 3: Integration workflow  sam task send to orchestrator with workflow
-Level 4: E2E local             sam task send → workflow → all agents → result
-Level 5: E2E remote broker     simulator → broker → entrypoint → workflow
+Level 3: HITL paths            sam task send --hil-auto-approve / --hil-deny <file>
+Level 4: Integration workflow  sam task send to orchestrator with workflow
+Level 5: E2E local             sam task send → workflow → all agents → result
+Level 6: E2E remote broker     simulator → broker → entrypoint → workflow
 ```
+
+### Eval tests (quality)
+```
+Level 1: Agent eval            sam eval with agent-level dataset + evaluators
+Level 2: Workflow eval          sam eval with targetWorkflow + Workflow Path evaluator
+Level 3: Model comparison      sam eval with models field (Gemini Pro vs Flash)
+```
+
+### HITL deterministic testing
+- Approve: `sam task send --hil-auto-approve --agent approval-agent "..."` → decision=approved
+- Deny: `sam task send --agent approval-agent "..."` (blocks) → `sam task send --hil-deny <file>` → decision=denied
+- Workflow HITL: nodes that request input **fail immediately** during eval — test via agent-level
+- For CI: use `--hil-auto-approve` to test the approve path; deny requires 2-step manual test
 
 ### CI pipeline scope
 - Level 1: `sam toolset validate` — fast, no LLM
-- Level 2-3: `sam eval` — uses LLM, non-deterministic
-- Level 4-5: not in CI — needs running services
+- Level 2-3 (deterministic): `sam task send` with known inputs — uses LLM but deterministic assertions
+- Level 1-2 (eval): `sam eval` — uses LLM, fuzzy matching
+- Level 4-6: not in CI — needs running services
 
 ### Current gaps in testing
 - No `sam toolset invoke` for testing tools with real data outside sandbox
 - No `sam workflow test` for testing individual paths without full deploy
 - `sam toolset validate` checks schema only, doesn't invoke
 - No way to test workflow data mappings without deploy + run
+- HITL deny path requires 2-step test (send + deny) — no single-command deny test
 
 ## 8. Deploy sequence
 

@@ -626,6 +626,23 @@ sam task send --insecure "Run the stockout-firefighter workflow with this event:
 - Use `--timeout 5m` for longer operations
 - The agent continues running in the platform even after CLI timeout
 
+**HITL wired and tested (both approve and deny):**
+- `hil.require_approval: true` in toolset YAML under `spec.config.hil.<tool_name>`
+- Use **unprefixed** tool name in toolset config (`submit_transfer`, not `transfer-tools__submit_transfer`)
+- Prefixed name is what the platform registers; unprefixed is what the toolset config expects
+- Approve test: `sam task send --hil-auto-approve` → auto-approves inline
+- Deny test: `sam task send` (blocks) → `sam task send --hil-deny <request_file>` (denies)
+- The HITL gate shows all tool args, custom approval message, timeout
+- On deny: tool never executes, agent receives denial, sets decision="denied"
+- On approve: tool executes normally, agent gets result
+
+**Deterministic vs eval testing distinction:**
+- **Deterministic:** tests the mechanical flow — approve → TransferRequested, deny → TransferDenied
+  Tested with `--hil-auto-approve` and `--hil-deny` flags
+- **Eval:** tests quality — are the right SKUs identified? Is severity correct?
+  Uses `sam eval` with datasets and LLM-as-judge
+- Both needed: deterministic for correctness, eval for quality
+
 **Entrypoint-triggered workflows run as `system:default`:**
 - Activities view in desktop app has "Show my sessions only" checked by default
 - Entrypoint-triggered workflows use `userID=system:default`, not `sam_dev_user`
