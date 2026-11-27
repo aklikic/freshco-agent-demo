@@ -21,7 +21,6 @@ Everything needed to run the FreshCo demo.
 | [PLAN.md](docs/use-case/PLAN.md) | How we built it — Solace architecture, 8 design decisions |
 | [tasks.md](docs/use-case/tasks.md) | Ordered tasks across 8 phases |
 | [demo-script.md](docs/use-case/demo-script.md) | DevEx (20 min) and business (10 min) demo scripts |
-| [solace-notes.md](docs/use-case/solace-notes.md) | 15 interview questions with detailed answers |
 
 ### Quick start
 ```bash
