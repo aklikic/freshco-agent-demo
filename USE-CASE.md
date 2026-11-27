@@ -6,8 +6,14 @@ triggered by an event, in under 60 seconds.
 
 ## Run it
 
-See [RUN.md](RUN.md) — setup instructions, deploy commands, and 6 demo scenarios
-with expected results to verify.
+Tell Claude Code:
+
+```
+"Help me set up and run the FreshCo demo following RUN.md"
+```
+
+The harness reads [RUN.md](RUN.md) and walks you through: install dependencies,
+configure credentials, start services, deploy, and run 6 demo scenarios.
 
 ## Architecture
 

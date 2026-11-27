@@ -1,6 +1,6 @@
 # Run the FreshCo Demo
 
-> Tell Claude Code: "Help me set up and run the FreshCo demo following RUN.md"
+> Instructions for the harness. Read this file when asked to set up or run the demo.
 
 ### Platform notes
 
