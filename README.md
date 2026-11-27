@@ -18,9 +18,7 @@ triggered by an event, in under 60 seconds.
 
 ---
 
-## "I want to..."
-
-### Run the demo
+## The use case
 
 | File | Purpose |
 |------|---------|
@@ -28,6 +26,11 @@ triggered by an event, in under 60 seconds.
 | [sdd/plan.md](sdd/plan.md) | How we built it — Solace architecture, 8 design decisions |
 | [sdd/tasks.md](sdd/tasks.md) | Ordered tasks across 8 phases |
 | [presentation/demo-script.md](presentation/demo-script.md) | Demo beats (conference 6min, DevEx 20min, business 10min) |
+| [setup-log.md](setup-log.md) | Build evidence — every command, error, fix, DX finding |
+
+---
+
+## "I want to..."
 
 ### Build my own use case
 
@@ -45,7 +48,6 @@ cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
 | File | Purpose |
 |------|---------|
 | [docs/sdd-methodology.md](docs/sdd-methodology.md) | Why SDD, the process, standalone vs domain extension |
-| [setup-log.md](setup-log.md) | Build evidence — every command, error, fix, DX finding |
 
 ### Present at a conference
 
