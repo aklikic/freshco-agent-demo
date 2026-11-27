@@ -1,7 +1,9 @@
-# Build Your Own Agent Mesh Use Case
+# Build Your Own Solace Use Case
 
-> The Agent Mesh skill drives the entire process. You describe your use case,
+> The skill drives the entire process. You describe your use case,
 > the harness builds it — with human gates at every critical transition.
+>
+> For the methodology behind this process, see [sdd-methodology.md](sdd-methodology.md).
 
 ## Getting started
 
