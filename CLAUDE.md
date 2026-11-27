@@ -10,12 +10,12 @@ Two demo modes share one codebase:
 - **Business demo (~5–15 min, buyers/execs):** run the event-driven agent flow end to end.
 
 See:
-- `docs/spec.md` — what we're building (technology-agnostic)
-- `docs/PLAN.md` — how we're building it (Solace architecture + decisions)
-- `docs/tasks.md` — ordered implementation tasks with exit criteria
-- `docs/demo-script.md` — DevEx and business demo scripts
-- `docs/setup-log.md` — detailed build log with DX findings
-- `docs/solace-sdd-proposal.md` — product feedback for Solace
+- `sdd/spec.md` — what we're building (technology-agnostic)
+- `sdd/PLAN.md` — how we're building it (Solace architecture + decisions)
+- `sdd/tasks.md` — ordered implementation tasks with exit criteria
+- `demo-script.md` — DevEx and business demo scripts
+- `setup-log.md` — detailed build log with DX findings
+- `solace-sdd-proposal.md` — product feedback for Solace
 - `.claude/skills/agent-mesh/references/constitution.md` — development rules
 
 ## Scenario (fictional — never use a real retailer's name, logo or data)
@@ -68,7 +68,7 @@ Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}` — defined in `
 
 ## Honest limitations to state if asked (credibility > hype)
 
-> Full gap analysis with workarounds in `docs/PLAN.md` "Gaps identified" section.
+> Full gap analysis with workarounds in `sdd/PLAN.md` "Gaps identified" section.
 
 - No documented durable execution / checkpoint-resume for workflows → use idempotent steps;
   Temporal/Restate for long-running money-moving processes.
