@@ -1,0 +1,104 @@
+# Feature Specification — {{PROJECT_NAME}}
+
+> Technology-agnostic. This spec defines *what* the system does, not *how* it's built.
+
+## 1. Business problem
+
+{{DESCRIBE: What pain does this solve? Who feels it? What's the cost of inaction?}}
+
+## 2. Desired outcome
+
+An automated, event-driven system that:
+1. {{DETECT: What event triggers the system?}}
+2. {{ASSESS: What does the system need to figure out?}}
+3. {{ACT: What action does it propose?}}
+4. {{APPROVE: What human approval is needed?}}
+5. {{EXECUTE: What command is sent to downstream systems?}}
+6. {{AUDIT: How is every decision logged?}}
+
+## 3. Scenario
+
+**Company:** {{FICTIONAL_NAME}} — {{description}}.
+**Trigger:** {{concrete event with example data}}.
+**Actors involved:** {{table of actors/systems and their roles}}.
+
+## 4. Event Storming
+
+{{GENERATE: Mermaid flowchart LR with:
+- Orange: domain events (things that happened)
+- Blue: commands (actions triggered by events)
+- Yellow: actors (who/what issues commands)
+- Green: read models (data needed for decisions)
+- Red: hot spots (pain points)
+- Dashed: read model lookups}}
+
+### Key discoveries
+1. Which events cross system boundaries (need broker topics) vs workflow-internal?
+2. Which events have approval/denial forks?
+3. What read models drive agent decisions?
+4. What is the hot spot (time, cost, risk)?
+
+## 5. Data model
+
+{{FOR EACH read model from Event Storming: table with Field, Type, Example}}
+
+## 6. Events
+
+### Event summary
+| # | Event | Scope | Published by | Topic |
+|---|-------|-------|-------------|-------|
+{{FOR EACH event: boundary or workflow-internal, publisher, topic pattern}}
+
+{{FOR EACH event: full JSON schema with example payload}}
+
+### Topic taxonomy
+Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}`
+
+## 7. Agents
+
+{{FOR EACH agent:
+- Trigger event + Command + Input data + Output event
+- Tools table (name, purpose, reads/writes)
+- Behavior steps
+- Mermaid flowchart}}
+
+### Approval rules (if HITL needed)
+| Role | Can approve up to | Scope |
+|------|-------------------|-------|
+
+## 8. End-to-end flow
+
+{{Mermaid sequenceDiagram showing all events, agents, queues, fan-out}}
+
+## 9. Fan-out pattern
+
+{{Mermaid flowchart showing topic → multiple subscriber queues}}
+
+## 10. Resilience requirements
+
+| Requirement | Behavior |
+|-------------|----------|
+| Consumer crash | Messages redelivered from queue |
+| Duplicate delivery | Consumer deduplicates on ID |
+| Poison message | After N retries → DMQ |
+| Timeout | Messages expire after N minutes |
+| Agent schema failure | validation_max_retries |
+| Agent transient failure | retry_strategy with backoff |
+| Workflow failure | on_exit handler logs error |
+
+## 11. Success criteria
+
+### Functional
+{{Table: #, Criterion, How to verify, Harness-testable?}}
+
+### Agent-level
+{{Table: per-agent boundary condition tests}}
+
+### Integration
+{{Table: full workflow path tests}}
+
+### Governance
+{{Table: token tracking, budgets, RBAC, audit}}
+
+### Evaluation
+{{Table: eval dataset, evaluators, experiments}}

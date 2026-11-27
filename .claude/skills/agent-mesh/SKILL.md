@@ -29,6 +29,28 @@ You have access to Solace Agent Mesh development guidance grounded in real build
 
 **Read ONLY the reference file you need, when you need it.** Do not read all files upfront.
 
+## SDD workflow with human gates
+
+Read `references/sdd-workflow.md` for the full workflow diagram and gate definitions.
+**You MUST stop at each human gate and ask for approval before proceeding.**
+
+## Visualization rules
+
+**Always use Mermaid charts** for all visualizations:
+- Event Storming, architecture, workflow DAG, task dependencies, sequence diagrams
+- Color: orange=events, blue=commands, yellow=actors, green=read models, red=hot spots
+- Number flow lines to show sequence
+
+## Dependency on built-in Agent Mesh skills
+
+This skill is **standalone** — it does NOT depend on the built-in desktop app skills
+(`sam-agent-design`, `sam-workflow-design`, etc.). The references include everything
+needed to build correctly.
+
+However, if the user is working in the Agent Mesh desktop app's AI builder (not
+Claude Code), the built-in skills provide the full design guides. Our `agents.md`,
+`workflows.md`, and `hitl.md` are addendums that cover gotchas the built-in skills miss.
+
 ## First: detect the project state
 
 Before answering, check what exists:
@@ -93,6 +115,7 @@ Drive implementation phase-by-phase:
 
 | Question | Read this reference | Built-in skill (desktop app) |
 |----------|-------------------|------------------------------|
+| What's the SDD process? Human gates? Workflow? | `references/sdd-workflow.md` | (none — unique) |
 | How to structure a config repo? Manifest? | `references/project-structure.md` | `sam-concepts`, `sam-docs` |
 | How to write an agent? Structured output gotchas? | `references/agents.md` (addendum) | `sam-agent-design` (full guide) |
 | How to build a workflow? Deployment gotchas? | `references/workflows.md` (addendum) | `sam-workflow-design` (full guide) |

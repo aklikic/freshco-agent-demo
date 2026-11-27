@@ -1,0 +1,31 @@
+# Tasks
+
+> Dependency-ordered tasks derived from PLAN.md, implementing spec.md.
+> Each phase ends with a git branch (demo checkpoint).
+
+## Task dependency graph
+
+{{Mermaid flowchart TD: phases as subgraphs, tasks as nodes with dependencies}}
+
+---
+
+{{FOR EACH phase:
+## Phase N — Name (branch: `step-N-name`)
+
+### TNN: Task name (depends on ...)
+- **Do:** what to build
+- **Where:** harness / console / manual
+- **Exit:** how to verify it works
+
+**Phase N exit criteria:**
+- bullet points
+- `git tag step-N-name && git branch step-N-name`
+}}
+
+---
+
+## Summary
+
+| Phase | Tasks | Key risk |
+|-------|-------|----------|
+{{FOR EACH phase: count, risk}}

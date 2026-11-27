@@ -1,0 +1,43 @@
+# Implementation Plan
+
+> Derived from spec.md. This document covers *how* we build it.
+
+## Why Solace
+
+| Spec requirement | Solace capability |
+|-----------------|-------------------|
+{{MAP: each spec requirement to a Solace feature}}
+
+## Architecture
+
+{{Mermaid flowchart TD: ingress → broker → queues → agent mesh → consumers}}
+
+## Key design decisions
+
+{{FOR EACH decision D1-Dn:
+### Dn: Title
+Why this choice, alternatives considered, trade-offs.}}
+
+## Self-contained demo
+
+**In the repo:** all config, code, seed data, scripts, fallback branches.
+**External:** Solace Cloud broker, LLM provider, Event Portal.
+**Seed data rigged for demo scenario:** deterministic results regardless of LLM.
+
+## Workflow DAG design
+
+{{Mermaid flowchart TD: nodes with types (agent, switch, tool), all paths}}
+
+## Developer experience: Harness vs Console
+
+| Phase | Harness (Claude Code) | Console (verify) | Manual/Gap |
+|-------|----------------------|-------------------|------------|
+{{FOR EACH phase: what the harness does vs what needs console/manual}}
+
+## Gaps identified (feedback for Solace)
+
+{{Numbered list: each gap with severity, evidence, workaround}}
+
+## Open questions
+
+{{Track questions discovered during build, mark answered/unanswered}}
