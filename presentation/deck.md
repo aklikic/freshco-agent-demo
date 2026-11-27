@@ -1,254 +1,270 @@
-# Harness-Driven Development for Event-Driven AI Agents
+# AI-Driven Development for Event-Driven AI Agents
 
-> Building governed AI agent solutions on Solace — from spec to eval in one session.
+> From idea to production-grade governed agents — in one session.
 
 ---
 
 ## Slide 1: Title
 
-**Harness-Driven Development for Event-Driven AI Agents**
+**AI-Driven Development for Event-Driven AI Agents**
 
-Building governed AI agent solutions with spec-driven development,
-Solace Agent Mesh, and Claude Code.
+Rapid delivery. Controlled outcomes. Enterprise resilience.
+Democratizing event-driven and agentic AI.
 
 *[Your name] — [Event name, date]*
 
-> Speaker notes: This is about how we built a complete event-driven AI agent
-> solution using an AI coding assistant as the harness — not just for code generation,
-> but for the entire lifecycle: spec, architecture, infrastructure, agents, testing, evaluation.
+> Speaker notes: This talk is about a new way of working. Not "we built a cool demo"
+> but "AI changes how we build AI systems — faster, safer, and accessible to more teams."
 
 ---
 
-## Slide 2: The Problem
+## Slide 2: The Old Way vs The New Way
+
+| | Old way | New way |
+|---|---------|---------|
+| **Design** | Weeks of architecture docs, meetings, reviews | Event Storming → spec in minutes, harness generates plan + tasks |
+| **Build** | Manual coding, config guessing, trial-and-error | AI harness generates correct config from skill grounding |
+| **Test** | Manual QA, hope it works | Eval gates with success criteria — 5/5 pass before deploy |
+| **Deploy** | Separate infra team, re-architecture for production | Same config locally = production on Solace Cloud |
+| **Govern** | Bolt-on auditing after the fact | HITL approval, token budgets, RBAC — governed from day 1 |
+
+**Result: what took weeks now takes hours. With better quality.**
+
+> Speaker notes: This isn't theoretical. We built a complete event-driven agent solution —
+> from business problem to 5/5 eval pass — in a single session. Let me show you how.
+
+---
+
+## Slide 3: The Business Problem
 
 **Late trucks → empty shelves → lost revenue**
 
-A grocery chain loses sales when delivery trucks arrive late. Today: a store manager
-notices hours later, calls around, manually arranges a transfer. Slow, inconsistent, unaudited.
+A grocery chain loses sales when delivery trucks arrive late.
+Today: someone notices hours later, calls around, manually arranges a transfer.
 
-**What if the system detected the delay in seconds, identified which products will
-run out, proposed a fix, got human approval, and executed — automatically?**
-
-> Speaker notes: This is a real retail pattern. The scenario is fictional (FreshCo),
-> but the problem is universal. Any event that needs fast, governed, automated response.
-
----
-
-## Slide 3: The Solution (Architecture)
-
-```mermaid
-flowchart TD
-    subgraph Trigger
-        SIM[Truck Simulator<br/>MQTT]
-    end
-    subgraph Broker["Solace Event Broker"]
-        Q1[q.storeops.delays]
-        Q2[q.analytics.delays]
-        Q3[q.audit.all]
-    end
-    subgraph Agents["Solace Agent Mesh"]
-        IA[ImpactAgent<br/>Which SKUs at risk?]
-        DN{Severity?}
-        RA[ReplenishmentAgent<br/>Find source store]
-        AA[ApprovalAgent<br/>Human approval]
-    end
-    subgraph Action
-        WMS[WMS Consumer]
-    end
-
-    SIM -->|1. event| Q1
-    SIM -->|1. fan-out| Q2
-    SIM -->|1. fan-out| Q3
-    Q1 -->|2.| IA
-    IA -->|3.| DN
-    DN -->|high| RA
-    RA -->|4.| AA
-    AA -->|5. approved| WMS
-
-    style SIM fill:#3498db,color:#fff
-    style AA fill:#f39c12,color:#fff
-    style WMS fill:#27ae60,color:#fff
-```
-
-**One event → three subscribers → agent workflow → human approval → action.**
-All in under 60 seconds.
-
-> Speaker notes: Point out: multi-protocol (MQTT in, SMF internal), fan-out to 3 queues,
-> deterministic workflow (not LLM orchestrator), HITL gate, partitioned queue for ordering.
-
----
-
-## Slide 4: The Approach — Spec-Driven Development
-
-**We didn't start coding. We started with a spec.**
+**What if the system responded in 30 seconds instead of 3 hours?**
 
 ```mermaid
 flowchart LR
-    S[Spec] -->|🔒 gate| P[Plan]
-    P -->|🔒 gate| T[Tasks]
-    T -->|🔒 gate| B[Build]
-    B -->|🔒 gate| E[Eval]
-    E -->|pass?| D{Done}
-    E -->|fail| B
+    A[Truck delayed] -->|event| B[Detect in seconds]
+    B --> C[Assess impact]
+    C --> D{Severity?}
+    D -->|low| E[Log only]
+    D -->|high| F[Propose transfer]
+    F --> G[Human approves]
+    G --> H[Execute]
+
+    style A fill:#e74c3c,color:#fff
+    style H fill:#27ae60,color:#fff
+    style G fill:#f39c12,color:#fff
+```
+
+> Speaker notes: The scenario is fictional (FreshCo grocery). The pattern is universal:
+> any event that needs fast, governed, automated response.
+
+---
+
+## Slide 4: Speed of Delivery — Spec to Working System
+
+**The AI harness drives the entire build, grounded by domain knowledge.**
+
+```mermaid
+flowchart LR
+    S["Describe your<br/>use case"] --> SP[Spec<br/>events, agents,<br/>criteria]
+    SP -->|🔒| PL[Plan<br/>architecture,<br/>decisions]
+    PL -->|🔒| TK[Tasks<br/>ordered,<br/>phased]
+    TK -->|🔒| BD[Build<br/>infra, agents,<br/>workflow]
+    BD -->|🔒| EV[Eval<br/>5/5 pass]
 
     style S fill:#3498db,color:#fff
-    style E fill:#e74c3c,color:#fff
+    style EV fill:#27ae60,color:#fff
+```
+
+🔒 = human gate — the harness stops and asks before proceeding.
+
+**What the harness does (~90%):**
+- Designs events in Event Portal (MCP)
+- Creates queues + subscriptions on the broker (MCP)
+- Generates agent YAML, workflow DAG, Python tools
+- Deploys with `sam config apply`
+- Runs evals with `sam eval`
+
+**What you do (~10%):**
+- Describe the use case
+- Review and approve at each gate
+- Create Solace Cloud account (once)
+
+> Speaker notes: The key insight — the AI doesn't just write code. It drives the
+> entire lifecycle: spec → plan → tasks → build → test → eval. With human oversight
+> at every critical transition.
+
+---
+
+## Slide 5: Controlling Outcomes — Eval Gates and Success Criteria
+
+**Every AI decision is verified against the spec.**
+
+```mermaid
+flowchart TD
+    SC[38 Success Criteria<br/>functional + agent + integration<br/>+ governance + eval] --> EV[sam eval run]
+    EV --> R{Pass?}
+    R -->|5/5 excellent| D[Deploy with confidence]
+    R -->|fail| F[Debug + fix + re-eval]
+    F --> EV
+
+    style SC fill:#3498db,color:#fff
     style D fill:#27ae60,color:#fff
+    style F fill:#e74c3c,color:#fff
 ```
 
-- **Event Storming** → discovers events, commands, actors
-- **Spec** → defines contracts, schemas, success criteria
-- **Plan** → maps to Solace capabilities
-- **Tasks** → dependency-ordered, with exit criteria
-- **Human gates** at every transition — the harness stops and asks
+**What we verify:**
+- Did the agent identify the right at-risk SKUs? (response match)
+- Did it classify severity correctly? (all 3 paths tested)
+- Is the transfer proposal feasible? (source store has surplus)
+- Was every decision audited? (audit queue captures all events)
 
-> Speaker notes: The AI harness (Claude Code) drives each phase, grounded by a skill
-> with Solace-specific patterns. It doesn't guess — it follows proven rules.
+**Eval as CI gate:** break a prompt → eval fails → blocked before production.
+Fix it → eval passes → safe to deploy.
 
----
-
-## Slide 5: The Harness in Action
-
-**~90% harness-driven. The human reviews, approves, and verifies.**
-
-| What | How |
-|------|-----|
-| Event design | Event Portal MCP → Claude Code creates events, schemas, apps |
-| Queue infrastructure | Broker MCP → Claude Code creates queues, subscriptions |
-| Agent + workflow YAML | Skill grounding → correct config on first deploy |
-| Toolset scaffolding | `sam toolset init` → Python tool in sam-tool-sdk |
-| HITL wiring | Skill knows the gotchas → approval card works |
-| Evaluation | `sam eval run` → 5/5 pass, 100% excellent |
-
-**Three Solace layers, three tools, one harness:**
-- Event infrastructure → Broker MCP (54 tools)
-- Event design → Event Portal MCP
-- Agentic → sam CLI (via skill grounding)
-
-> Speaker notes: This is live — show the actual MCP tools in Claude Code, the
-> `sam config apply` output, the eval results.
+> Speaker notes: This is not "hope the LLM does the right thing." This is
+> spec-driven verification. The success criteria come from the spec, the eval
+> dataset tests them, and the gate blocks bad changes. Drift detection, not drift hope.
 
 ---
 
-## Slide 6: Live Demo
+## Slide 6: Enterprise Resilience — Governed by Default
 
-### Beat 1: Event Storming → Event Portal (2 min)
-Show the spec's Event Storming diagram. Create events in Event Portal via MCP.
+**Not bolted on. Built in from the first line of config.**
 
-### Beat 2: Infrastructure by Prompt (2 min)
-"Create a partitioned queue keyed by storeId with DMQ and 10-min TTL" → approve.
+| Concern | How it's handled |
+|---------|-----------------|
+| **Human approval** | HITL per tool — approval card in desktop app, CLI testing with `--hil-approve/deny` |
+| **Role-based authority** | Store manager ≤ €500, regional manager unlimited (custom approval-router) |
+| **Resilience** | Partitioned queues (ordering per store), DMQ (poison messages), TTL (stale proposals expire) |
+| **Idempotency** | WMS deduplicates on transferId — replay same event, no duplicate transfer |
+| **Error handling** | Agent retry with backoff → schema validation retry → on_exit handler → broker redelivery → DMQ |
+| **Audit** | Every event in audit queue (`>` subscription), every agent decision in Activities |
+| **Eval regression** | `sam eval run` as CI gate — blocks deployment on quality regression |
 
-### Beat 3: Agents + Workflow (3 min)
-Show the agent YAML, workflow DAG. `sam config apply` → deployed.
-
-### Beat 4: Fire the Event (2 min)
-Truck simulator publishes → workflow runs → approval card appears.
-
-### Beat 5: Human Approves (1 min)
-Click approve in desktop app. TransferRequested published. WMS consumes.
-
-### Beat 6: Eval Gate (2 min)
-`sam eval run` → 5/5 pass. Break a prompt → eval fails. Fix → passes.
-
-> Speaker notes: Have fallback branches ready. If a live step fails,
-> `git checkout step-N` and continue. Total: ~12 min.
+> Speaker notes: Every one of these was configured in YAML and tested.
+> Not a roadmap feature — working today.
 
 ---
 
-## Slide 7: What We Found (DX Feedback)
+## Slide 7: Live Demo — From Event to Action
 
-**What works brilliantly:**
-- Broker MCP + EP MCP = infrastructure by prompt
-- sam eval = regression testing for AI agents
-- HITL = built-in approval cards with per-tool gating
-- 30 built-in skills inside the desktop app
+### Beat 1: The event (1 min)
+Truck simulator publishes `ShipmentDelayed` over MQTT. Fan-out to 3 queues.
 
-**What needs work:**
-- Token invalidation (org-level session exclusivity) — 4+ regenerations
-- STR sandbox blocks host filesystem in desktop app
-- HITL config leaks across agents sharing toolsets
-- No Agent Mesh MCP server (Broker has 54 tools, Agent Mesh has zero)
-- Built-in skills locked in desktop — not available to Claude Code/Cursor
+### Beat 2: Agents assess + propose (2 min)
+ImpactAgent: milk and bread at risk (perishable, projected stock below reorder point).
+Severity = high. ReplenishmentAgent: transfer from store 017, €44, 25 min.
 
-> Speaker notes: Be honest. Credibility > hype. Show the setup-log.md
-> with real error messages and workarounds.
+### Beat 3: Human approves (1 min)
+Approval card in desktop app. Click approve → TransferRequested published.
+Click deny → TransferDenied, no WMS action.
 
----
+### Beat 4: Eval gate (2 min)
+`sam eval run` → 5/5 pass, 100% excellent.
+Break a prompt → eval fails. Fix → passes. Regression blocked.
 
-## Slide 8: The Reusable Skill
-
-**Copy one directory. Start building.**
-
-```bash
-cp -r .claude/skills/agent-mesh your-project/.claude/skills/
-claude
-"I want to build an event-driven agent solution for order processing."
-```
-
-21 files: 13 references + constitution + SDD workflow + doc templates + config templates.
-
-**60% unique content** not in Agent Mesh's built-in skills.
-**Modular** — works standalone or as domain blocks for any SDD framework.
-
-> Speaker notes: This is the deliverable. Anyone in the audience can clone
-> the repo and start building their own use case in 10 minutes.
+> Speaker notes: 6 minutes total. Have fallback branches ready.
+> The audience should feel: "this is fast, this is governed, this works."
 
 ---
 
-## Slide 9: Day 2 — Local to Production in Minutes
+## Slide 8: Day 2 — Local to Production, Zero Re-architecture
 
 **What you build locally IS production-ready.**
 
 ```mermaid
 flowchart LR
-    subgraph Local["Local (what we just built)"]
-        D[Desktop app<br/>embedded broker]
-        S[sam config apply]
+    subgraph Dev["Development"]
+        L[Desktop app +<br/>local/cloud broker]
+        C[sam config apply]
     end
 
-    subgraph Production["Production (same config, zero rework)"]
+    subgraph Prod["Production (same config)"]
         K[Kubernetes<br/>Agent Mesh]
-        B[Solace Cloud broker<br/>multi-region HA]
-        M[Monitoring<br/>budgets, RBAC]
+        B[Solace Cloud<br/>multi-region HA]
+        G[Governance<br/>RBAC, budgets, audit]
     end
 
-    S -->|same YAML| K
-    D -->|same queues| B
+    C -->|same YAML| K
+    L -->|same queues| B
 
-    style Local fill:#3498db,color:#fff
-    style Production fill:#27ae60,color:#fff
+    style Dev fill:#3498db,color:#fff
+    style Prod fill:#27ae60,color:#fff
 ```
 
-- **Same `sam config apply`** — the declarative config you wrote locally deploys to K8s
-- **Same queues + topics** — Solace Cloud broker scales from dev to production
-- **Multi-region HA** — Event Mesh + DMR replicates across regions. Topic taxonomy `{country}` level enables regional routing
-- **Built-in governance** — RBAC, token budgets, audit trail, evals as CI gate
-- **Almost zero ops** — Solace manages the broker, STR runs your tools, platform scales agents
+- **Same `sam config apply`** — no re-architecture for production
+- **Multi-region HA** — Event Mesh replicates across regions. Topic taxonomy enables regional routing
+- **Built-in governance** — RBAC, token budgets, audit trail scale with the platform
+- **Almost zero ops** — Solace manages broker infrastructure, STR runs tools, platform scales agents
 
-**No re-architecture. No "works on my machine." The demo IS the production deployment.**
+**The demo IS the production deployment.**
 
-> Speaker notes: This is the Solace platform advantage over LangGraph/CrewAI — they give
-> you a framework, you still need to figure out deployment, scaling, HA, monitoring.
+> Speaker notes: This is the platform advantage. LangGraph gives you a framework —
+> you still need to figure out deployment, scaling, HA, monitoring.
 > Solace gives you the platform. What runs on your laptop runs in production.
+
+---
+
+## Slide 9: Democratizing Event-Driven + Agentic AI
+
+**Before: you needed expertise in messaging, event design, AND AI agents.**
+
+**Now: describe your use case, the harness builds it.**
+
+```mermaid
+flowchart TD
+    subgraph Before["Before: specialist knowledge required"]
+        E1[Event-driven<br/>architecture] --> X[Months of<br/>development]
+        E2[AI agent<br/>frameworks] --> X
+        E3[DevOps +<br/>infrastructure] --> X
+    end
+
+    subgraph After["After: skill-driven harness"]
+        U[Business user<br/>describes problem] --> S[Skill provides<br/>domain knowledge]
+        S --> H[Harness builds<br/>spec → plan → agents → eval]
+        H --> P[Production-ready<br/>in hours]
+    end
+
+    style X fill:#e74c3c,color:#fff
+    style P fill:#27ae60,color:#fff
+```
+
+**The reusable skill:**
+- 21 files — copy to any project, start building
+- 13 reference files covering every Agent Mesh pattern
+- Constitution with rules from real build failures
+- SDD workflow with human gates
+- Config templates for instant project scaffolding
+
+**Anyone with the skill can build governed, event-driven AI agents.**
+
+> Speaker notes: This is the real transformation. Not just "we built a demo faster."
+> We created a reusable process that any team can follow. The skill encodes the
+> expertise so you don't need to be an expert.
 
 ---
 
 ## Slide 10: Key Takeaways
 
-1. **Spec-driven, not prompt-driven** — Event Storming → spec → plan → build → eval.
-   The AI harness follows the spec, not ad-hoc prompts.
+1. **Speed** — from business problem to working governed agents in hours, not weeks.
+   AI harness drives ~90% of the work. Humans review at gates.
 
-2. **Three Solace layers, one harness** — Broker MCP + EP MCP + sam CLI,
-   all orchestrated by Claude Code with skill grounding.
+2. **Control** — 38 success criteria, eval gates, regression blocking.
+   Every AI decision verified against the spec. Not hope — verification.
 
-3. **Governed by default** — HITL approval, eval regression gate, deterministic
-   workflow. Every AI decision is audited, costed, and tested.
+3. **Resilience** — HITL, partitioned queues, DMQ, retry chains, audit.
+   Enterprise-grade from day 1, not bolted on later.
 
-4. **Local = production** — same config, same broker, same agents. Deploy to
-   Solace Cloud with multi-region HA and zero re-architecture.
+4. **Production-ready** — same config locally and in production.
+   Multi-region HA on Solace Cloud. Almost zero ops.
 
-5. **Reusable** — the skill, constitution, and methodology transfer to any
-   Solace use case.
+5. **Democratized** — the skill encodes the expertise. Any team can build
+   event-driven AI agents without being specialists in all three layers.
 
 ---
 
@@ -258,15 +274,16 @@ flowchart LR
 
 ```
 ├── sdd/                    ← spec, plan, tasks (reference implementation)
-├── .claude/skills/         ← reusable skill (copy this)
+├── .claude/skills/         ← reusable skill (copy this to start)
 ├── docs/                   ← methodology, getting started, DX feedback
 ├── mesh/                   ← Agent Mesh config (agents, workflow, tools)
-└── presentation/           ← this deck + demo script
+├── presentation/           ← this deck + demo script
+└── setup-log.md            ← build evidence (every command + finding)
 ```
 
 **Three things in one repo:**
-1. A working reference implementation
-2. A reusable SDD skill for Agent Mesh
-3. Concrete DX feedback for Solace
+1. A working reference implementation you can run
+2. A reusable skill that democratizes Agent Mesh development
+3. Concrete DX feedback for the Solace ecosystem
 
 *Questions?*
