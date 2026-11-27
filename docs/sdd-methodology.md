@@ -82,55 +82,68 @@ use case. No other prerequisites beyond Solace Cloud credentials.
 **Trade-off:** we reinvented the SDD workflow (phases, gates, templates, exit conditions).
 This is duplicated effort — standard SDD frameworks already solve this.
 
-### Future: domain extension
+### Future: modular domain knowledge
 
-For wider adoption, the skill should be restructured as a **domain extension** that
-plugs into a standard SDD framework:
+Many teams already have their own development workflow — SpecKit, OpenSpec, custom
+SDD processes, or just ad-hoc prompts. The skill shouldn't force a specific framework.
+Instead, it should provide **modular building blocks** that any workflow can consume.
 
 ```
-┌───────────────────────────────────┐
-│  SDD Framework                     │  Drives: specify → plan → tasks →
-│  (SpecKit, OpenSpec, or similar)   │  implement → conform → ship
-│  Provides: templates, gates,       │  Human gates, exit conditions,
-│  exit conditions, conformance      │  git checkpoints
-└──────────┬────────────────────────┘
-           │ asks for domain knowledge
+┌────────────────────────────────────────────────┐
+│  Any SDD workflow                               │
+│  (SpecKit, OpenSpec, custom, or standalone)     │
+└──────────┬─────────────────────────────────────┘
+           │ consumes domain knowledge as needed
            ▼
-┌───────────────────────────────────┐
-│  Agent Mesh Skill (domain ext)     │  Provides: agent patterns, workflow
-│                                    │  gotchas, toolset rules, HITL config,
-│                                    │  entrypoint setup, eval framework,
-│                                    │  sam CLI reference, constitution
-└──────────┬────────────────────────┘
+┌────────────────────────────────────────────────┐
+│  Solace Domain Knowledge (modular blocks)       │
+│                                                 │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐       │
+│  │ Agent    │ │ Workflow  │ │ Toolset  │       │
+│  │ patterns │ │ patterns  │ │ patterns │       │
+│  └──────────┘ └──────────┘ └──────────┘       │
+│  ┌──────────┐ ┌──────────┐ ┌──────────┐       │
+│  │ HITL     │ │ Entrypoint│ │ Eval     │       │
+│  │ config   │ │ config    │ │ framework│       │
+│  └──────────┘ └──────────┘ └──────────┘       │
+│  ┌──────────┐ ┌──────────┐ ┌───────────────┐  │
+│  │ Deploy   │ │ Testing  │ │ Constitution  │  │
+│  │ sequence │ │ pyramid  │ │ (rules)       │  │
+│  └──────────┘ └──────────┘ └───────────────┘  │
+│  ┌──────────┐ ┌──────────────────────────┐    │
+│  │ sam CLI  │ │ Config templates          │    │
+│  │ reference│ │ (env, broker, compose)    │    │
+│  └──────────┘ └──────────────────────────┘    │
+└──────────┬────────────────────────────────────┘
            │ uses
            ▼
-┌───────────────────────────────────┐
-│  Solace Tools                      │  Broker MCP, EP MCP, sam CLI,
-│                                    │  Agent Mesh desktop app
-└───────────────────────────────────┘
+┌────────────────────────────────────────────────┐
+│  Solace Tools                                   │
+│  Broker MCP, EP MCP, sam CLI, desktop app       │
+└────────────────────────────────────────────────┘
 ```
 
-**What transfers to the domain extension** (keeps):
-- All reference files (patterns, gotchas, sam CLI)
-- Constitution (universal Agent Mesh rules)
-- Config templates (env, broker MCP, docker-compose, EP MCP wrapper)
+**Key principle: each block is independently consumable.**
 
-**What the SDD framework provides** (removed from skill):
-- Doc templates (spec, plan, tasks structure)
-- SDD workflow with human gates
-- Exit conditions and conformance checking
-- Git checkpoint management
+A team using SpecKit can pull just the agent patterns and constitution into their
+existing workflow. A team with a custom process can pick the blocks they need.
+A team with no workflow uses the standalone skill (all blocks + our workflow).
 
-**Why this is better:**
-- The SDD workflow is solved once by the framework, not reinvented per domain
-- The skill focuses purely on Solace Agent Mesh knowledge
-- Other domains (e.g. Kafka, AWS, Azure) can have their own domain extensions
-- The framework handles the generic parts (phases, gates, templates) consistently
+**What becomes modular blocks** (from the current skill):
+- Reference files — each is a standalone topic (agents, workflows, toolsets, etc.)
+- Constitution — universal rules, usable as guardrails in any workflow
+- Config templates — project scaffolding, independent of workflow
+- sam CLI reference — command reference, usable from any context
+
+**What stays workflow-specific** (not in the blocks):
+- Doc templates (spec, plan, tasks) — each workflow has its own template format
+- SDD flow with human gates — each workflow defines its own phases and gates
+- Project detection logic — each workflow decides how to start
 
 ### Path to get there
 
-1. Choose or build an SDD framework (SpecKit, OpenSpec, or custom)
-2. Extract the domain-specific content from the skill (references + constitution)
-3. Remove the workflow/template content (framework handles this)
-4. Package as a domain extension plugin for the chosen framework
-5. Test: does the framework + domain extension produce the same quality as standalone?
+1. Package each reference file as an independently consumable module
+2. Publish the constitution as a standalone rules file (not embedded in a skill)
+3. Remove workflow-specific content (templates, phases, gates) from the domain blocks
+4. Provide integration guides for common workflows (SpecKit, OpenSpec, standalone)
+5. Test: can a team with SpecKit use the blocks without installing our full skill?
