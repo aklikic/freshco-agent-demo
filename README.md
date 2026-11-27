@@ -60,4 +60,21 @@ cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
 
 ---
 
+## Current scope and next steps
+
+**Built for Claude Code** — the skill, templates, and RUN.md instructions are designed
+for Claude Code as the harness. The domain knowledge (references, constitution) is
+harness-agnostic, but the SDD workflow and project detection logic are Claude Code-specific.
+
+**Next steps:**
+- **Multi-harness support** — adapt the skill for Cursor, Copilot, Windsurf, and other
+  AI coding assistants. The domain knowledge transfers; the skill format and triggers need
+  adaptation per harness.
+- **Domain extension** — restructure as modular building blocks that plug into any SDD
+  framework (SpecKit, OpenSpec, custom). See [docs/sdd-methodology.md](docs/sdd-methodology.md).
+- **Separate skill repo** — publish as a standalone plugin installable via harness
+  plugin marketplaces.
+
+---
+
 All company names in the scenario are fictional.
