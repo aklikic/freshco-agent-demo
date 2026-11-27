@@ -1,100 +1,75 @@
-# Workflows
+# Workflows — Gotchas & Addendum
 
-## Config pattern
+> For workflow design patterns (pipeline, fan-out, switch, map, loop, nested, retry, exit handlers),
+> see the built-in `sam-workflow-design` skill in the Agent Mesh desktop app.
+> This reference covers the deployment gotchas you'll hit that the built-in skill doesn't document.
+
+## tools/toolsets go INSIDE appConfig
+
+The built-in skill shows node examples but doesn't emphasize where tools/toolsets are declared:
+
 ```yaml
-kind: workflow
-name: my-workflow
-description: "Min 10 chars"
 spec:
-  appConfig:
-    toolsets:              # INSIDE appConfig, not spec
+  appConfig:              # everything workflow-specific lives HERE
+    toolsets:             # INSIDE appConfig
       - my-toolset
-    tools:                 # individual tools also inside appConfig
+    tools:
       - tool_type: builtin
         tool_name: some_tool
+    nodes:
+      - ...
+```
 
-    input_schema:          # REQUIRED for event-driven workflows
+NOT under `spec:` directly. This silently fails — no error, tools just aren't available.
+
+## input_schema — REQUIRED for event-driven workflows
+
+Without `input_schema`: JSON payload → `workflow.input.text` (string).
+With `input_schema`: JSON fields → `workflow.input.fieldName` (structured).
+
+```yaml
+    input_schema:
       type: object
       properties:
-        fieldA: { type: string }
-      required: ["fieldA"]
-
-    retry_strategy:        # default for all agent nodes
-      limit: 2
-      retry_policy: "OnError"
-      backoff: { duration: "2s", factor: 2.0, max_duration: "10s" }
-
-    workflow_timeout: "5m"
-    default_node_timeout: "2m"
-
-    on_exit:               # error/success handlers
-      on_failure: "handle_failure"
-      on_success: "handle_success"
-
-    output_mapping:
-      result:
-        coalesce:          # pick whichever branch ran
-          - "{{path_a.output}}"
-          - "{{path_b.output}}"
-
-    nodes:
-      - id: step1
-        type: agent
-        agent_name: my-agent
-        input:
-          data: "{{workflow.input}}"
+        shipmentId: { type: string }
+        storeId: { type: string }
+      required: ["shipmentId", "storeId"]
 ```
 
-## Node types
-| Type | Purpose | Retries? |
-|------|---------|----------|
-| `agent` | LLM-powered step | Yes (retry_strategy) |
-| `switch` | Conditional routing | N/A |
-| `tool` | Direct tool call | **Never** (by design) |
-| `map` | Parallel batch | Yes (enclosing node) |
-| `loop` | Iterative | Yes (enclosing node) |
-| `workflow` | Nested sub-workflow | Yes |
-| `decision` | Decision model routing (Early Access) | No |
-
-## Data flow
-- `{{workflow.input.field}}` — original event data
-- `{{node_id.output.field}}` — structured output from a node (needs output_schema_override)
-- `{{workflow.error.message}}` — error message (in on_exit handlers)
-- `{{workflow.status}}` — workflow status (in on_exit handlers)
-
-## Switch (conditional routing)
-```yaml
-- id: route
-  type: switch
-  depends_on: [classify]
-  cases:
-    - condition: "'{{classify.output.category}}' == 'high'"
-      node: high_path
-  default: fallback_path
-
-- id: high_path
-  type: agent
-  depends_on: [route]      # MUST include switch node
-```
+Template refs like `{{workflow.input.storeId}}` ONLY work with `input_schema`.
 
 ## Tool name prefixing
-- Toolset tools: `<toolset-name>__<tool-name>` (double underscore)
-- Built-in tools: no prefix (e.g. `log_message`)
-- Example: `transfer-tools__publish_transfer_requested`
 
-## Error handling chain
+Toolset tools are registered as `<toolset-name>__<tool-name>` (double underscore):
+```yaml
+- id: publish
+  type: tool
+  tool_name: transfer-tools__publish_transfer_requested   # prefixed
 ```
-LLM returns bad schema → validation_max_retries (2 retries)
-  → still fails → retry_strategy (2-3 retries with backoff)
-    → still fails → on_exit.on_failure handler
-      → workflow fails → entrypoint nacks → broker redelivery → DMQ
+Built-in tools are NOT prefixed (e.g. `log_message`).
+
+Error message helpfully lists all registered names when you get it wrong.
+
+## Tool input keys must match function parameter names
+
+```yaml
+input:
+  proposal_json: "{{node.output}}"   # must match Python function param name exactly
 ```
 
-## Gotchas
-- `tools:` and `toolsets:` go inside `appConfig:`, NOT `spec:`
-- input_schema REQUIRED for event-driven workflows (without it, payload goes to workflow.input.text)
-- Tool input key names MUST match function parameter names exactly
-- Tool type annotations drive SDK validation: `str` ≠ `dict`
-- Switch targets MUST include switch node in depends_on
-- Tool nodes NEVER retry
-- `log_message` builtin NOT available in desktop STR
+`proposal` ≠ `proposal_json`. The SDK validates parameter names against the function signature.
+
+## Type annotations drive validation
+
+`param: str` rejects objects passed from workflow. Use `param: dict` for objects.
+
+## `log_message` builtin NOT available in desktop STR
+
+Replace with an agent node or remove. No error at deploy — fails at runtime.
+
+## Error handling summary
+```
+LLM bad schema → validation_max_retries → agent retry_strategy → on_exit handler
+  → workflow fails → entrypoint nacks → broker redelivery → DMQ
+```
+Tool nodes NEVER retry (by design).

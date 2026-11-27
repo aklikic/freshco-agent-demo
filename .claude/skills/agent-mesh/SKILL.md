@@ -25,18 +25,21 @@ You have access to Solace Agent Mesh development guidance grounded in real build
 
 ## Routing — find the reference by your question
 
-| Question | Read this reference |
-|----------|-------------------|
-| How to structure a config repo? Directory layout? Manifest? | `references/project-structure.md` |
-| How to write an agent? System prompt? Structured output? | `references/agents.md` |
-| How to build a workflow? Node types? Switch? Error handling? | `references/workflows.md` |
-| How to create Python tools? sam-tool-sdk? STR sandbox? | `references/toolsets.md` |
-| How to configure HITL? Approval cards? Testing approve/deny? | `references/hitl.md` |
-| How to set up an event mesh entrypoint? Event-driven trigger? | `references/entrypoints.md` |
-| How to run evals? Datasets? Evaluators? Experiments? | `references/evals.md` |
-| How to deploy? sam config plan/apply? Cache management? | `references/deploy.md` |
-| How to test? Testing pyramid? Deterministic vs eval? | `references/testing.md` |
-| sam CLI commands? Flags? Expected output? | `references/sam-cli.md` |
+| Question | Read this reference | Built-in skill (desktop app) |
+|----------|-------------------|------------------------------|
+| How to structure a config repo? Manifest? | `references/project-structure.md` | `sam-concepts`, `sam-docs` |
+| How to write an agent? Structured output gotchas? | `references/agents.md` (addendum) | `sam-agent-design` (full guide) |
+| How to build a workflow? Deployment gotchas? | `references/workflows.md` (addendum) | `sam-workflow-design` (full guide) |
+| How to create Python tools? STR sandbox? | `references/toolsets.md` | (none — unique) |
+| How to configure HITL? Gotchas? | `references/hitl.md` (addendum) | `sam-agent-design` HIL section |
+| Event mesh entrypoint? Event-driven trigger? | `references/entrypoints.md` | (none — unique) |
+| Evals? Datasets? Evaluators? HITL workaround? | `references/evals.md` | (none — unique) |
+| Deploy? sam config plan/apply? Cache? | `references/deploy.md` | `sam-build-apply` (tool) |
+| Testing pyramid? Deterministic vs eval? | `references/testing.md` | `sam-test-harness` (tool) |
+| sam CLI commands? Flags? | `references/sam-cli.md` | (none — unique) |
+
+**Addendum** references cover real-world gotchas that the built-in skills don't document.
+Read the built-in skill first for the full design guide, then our addendum for deployment pitfalls.
 
 ## Delegation
 

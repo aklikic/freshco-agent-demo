@@ -1,9 +1,15 @@
-# Human-in-the-Loop (HITL)
+# HITL — Gotchas & Addendum
 
-## Configuration
-Configure via `toolsetConfigs` on the **agent YAML**:
+> For HITL configuration syntax (require_approval, require_approval_when, approval_message,
+> show_args, timeout), see the built-in `sam-agent-design` skill section on Human-in-the-Loop.
+> This reference covers the deployment gotchas you'll hit.
+
+## Configure via toolsetConfigs on the agent YAML
+
+The built-in skill documents `hil:` on `tools:` entries. For toolset tools deployed via
+platform, use `toolsetConfigs` on the **agent YAML**:
+
 ```yaml
-# agents/my-agent.yaml
 spec:
   toolsets:
     - my-toolset
@@ -15,22 +21,23 @@ spec:
           approval_message: |
             Action: {{.param_name}}
           timeout: "10m"
-          show_args: true
 ```
 
-Use **unprefixed** tool name (`submit_transfer`, not `transfer-tools__submit_transfer`).
+Toolset YAML `spec.config.hil` didn't work in the desktop app — use agent `toolsetConfigs`.
 
 ## HITL requires an interactive user session
+
 | Trigger | HITL works? |
 |---------|------------|
-| Desktop app chat | **Yes** — approval card in conversation |
-| CLI `sam task send` | **Yes** — blocks, shows approve/deny commands |
-| Orchestrator → workflow | **Yes** — same user session |
-| Event mesh entrypoint | **No** — background, system:default, no session |
+| Desktop app chat | **Yes** |
+| CLI `sam task send` | **Yes** |
+| Orchestrator → workflow | **Yes** |
+| Event mesh entrypoint | **No** — background, no session |
 
 For event-driven + HITL: use Slack/Teams entrypoint (interactive session).
 
-## Testing
+## Testing approve/deny
+
 ```bash
 # Approve (single command):
 sam task send --insecure --hil-auto-approve --agent my-agent "prompt"
@@ -39,23 +46,16 @@ sam task send --insecure --hil-auto-approve --agent my-agent "prompt"
 sam task send --insecure --agent my-agent "prompt"
 # → blocks, saves request file
 sam task send --insecure --hil-deny /path/to/hil_request_....json
-
-# Approve (2-step):
-sam task send --insecure --hil-approve /path/to/hil_request_....json
 ```
 
-## HITL in eval
-- HITL nodes fail immediately: "A node asked for human input"
-- **Workaround:** separate eval agent (no toolset) + eval workflow + eval experiment
-- Eval agent returns hardcoded "approved" without calling any tools
+## Known bug: HITL config is sticky
 
-## Known issue: HITL config is sticky
-- `toolsetConfigs.hil` persists on the platform after clearing from YAML
-- Leaks across agents sharing the same toolset (platform bug)
-- Workaround: deploy eval agents BEFORE setting HITL, or use separate toolset
+`toolsetConfigs.hil` persists on the platform and leaks across agents sharing the same
+toolset. Even after clearing from YAML, other agents still trigger HITL.
 
-## Gotchas
-- HITL only works on **agent** tool calls — workflow `type: tool` nodes bypass it
-- Route approval tools through `type: agent` workflow nodes
-- Agent may retry after denial — tune prompt: "if denied, return denied immediately"
-- Toolset YAML `spec.config.hil` didn't work in desktop — use agent `toolsetConfigs`
+**Workaround for eval:** separate eval agent with NO toolset (returns hardcoded response).
+
+## Agent retry on denial
+
+When HITL denies, the agent may retry the tool call if the prompt says "MUST call."
+Fix: "if submit_transfer is denied, return denied immediately — do NOT retry."

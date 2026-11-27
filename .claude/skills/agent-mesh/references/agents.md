@@ -1,33 +1,14 @@
-# Agents
+# Agents — Gotchas & Addendum
 
-## Config pattern
-```yaml
-kind: agent
-name: my-agent
-description: "Min 10 chars"
-spec:
-  systemPrompt: |
-    Five-section instruction: role, expertise, behavior, constraints, skill references.
-    For workflow nodes: "You operate autonomously. Do not ask for clarification."
-  modelProvider:
-    - my-model           # must match a configured model name
-  toolsets:
-    - my-toolset         # references toolset by name
-```
+> For agent design patterns (5-section prompt, interactive vs autonomous, tool selection),
+> see the built-in `sam-agent-design` skill in the Agent Mesh desktop app.
+> This reference covers the deployment gotchas you'll hit that the built-in skill doesn't document.
 
-## System prompt — 5-section pattern
-1. **Role and Identity** — who the agent is, 1-3 sentences
-2. **Core Expertise** — what it knows deeply
-3. **Behavioral Guidelines** — how to approach work, when to use which tools
-4. **Constraints** — what NOT to do, boundaries
-5. **Skill References** — available skills and when to load each
+## Structured output — the #1 workflow gotcha
 
-## Structured output
-- Agents return **free text by default** — the LLM decides the format
-- For workflow nodes: use `output_schema_override` on the **workflow node**, NOT the agent YAML
-- The agent `kind: agent` config does NOT have an `outputSchema` field
-- Always pair with `validation_max_retries: 2`
-- Use `enum` for categorical fields
+The built-in skill documents `output_schema` on agents. **But in declarative config,
+there is NO `outputSchema` field on `kind: agent`.** Structured output is configured
+per-node on the **workflow**, not the agent:
 
 ```yaml
 # On the WORKFLOW NODE, not the agent YAML:
@@ -38,12 +19,14 @@ spec:
     type: object
     properties:
       severity: { type: string, enum: ["low", "medium", "high"] }
-      items: { type: array }
-    required: ["severity", "items"]
+    required: ["severity"]
   validation_max_retries: 2
 ```
 
-## Model config
+Without this, agents return free text and `{{node.output.field}}` refs fail.
+
+## Model config — apiBase is required
+
 ```yaml
 kind: model
 name: gemini-pro
@@ -51,12 +34,24 @@ spec:
   modelType: chat
   provider: google-gemini
   modelName: gemini-2.5-pro
-  apiBase: https://generativelanguage.googleapis.com/v1beta  # REQUIRED
+  apiBase: https://generativelanguage.googleapis.com/v1beta  # NOT in schema example
   authConfig:
     api_key: ${GEMINI_API_KEY}      # or configure in desktop app Models UI
 ```
 
-## Gotchas
-- `modelProvider` references model by name — model must exist with valid API key
-- Configure API keys in desktop app Models UI (more reliable than YAML)
-- `authConfig.api_key: ${VAR}` resolves at apply time, not runtime
+`sam config schema example model` omits `apiBase` — but it's required for Gemini.
+Configure API keys in the desktop app Models UI (more reliable than YAML).
+
+## Agent config — minimal pattern
+```yaml
+kind: agent
+name: my-agent
+description: "Min 10 chars"
+spec:
+  systemPrompt: |
+    For workflow nodes: "You operate autonomously. Do not ask for clarification."
+  modelProvider:
+    - my-model
+  toolsets:
+    - my-toolset
+```
