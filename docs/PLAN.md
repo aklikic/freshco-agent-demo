@@ -359,10 +359,17 @@ pie title Where work happens
 | Agent Mesh MCP server | **Does not exist** | All `sam` interaction is CLI. No MCP path for agents/workflows/evals. |
 | Agent Mesh CLI (`sam`) | GA | Build, test, deploy, eval. Go runtime (3rd gen). |
 
-## Open questions to verify while building
-- Which Agent Mesh features are Enterprise-only (eval UI, token budgets, RBAC, A2A UI)?
-- Does the current runtime (Go, 3rd gen) still use the same YAML config as the docs show?
-- Event-triggered workflow: exact config for subscribing a workflow to a queue/topic
-- Partitioned queue support on the Solace Cloud free tier
-- Does Broker MCP support partition key configuration? (write tools exist for queue config — likely yes)
-- Is A2A proxy config fully YAML or does it need the AM desktop UI?
+## Open questions — answered during build
+
+| Question | Answer | Phase |
+|----------|--------|-------|
+| Which Agent Mesh features are Enterprise-only? | RBAC is Enterprise. Evals, token tracking, workflows available in Community/desktop. | P0 |
+| Does the Go runtime use the same YAML config? | Yes — `sam config schema show <kind>` documents all fields. Desktop app v2.588.1. | P4 |
+| Event-triggered workflow config? | Event mesh entrypoint: `existingQueueName` + `targetWorkflowName` + `inputExpression`. Requires `input_schema` on workflow. | P4 |
+| Partitioned queue on free tier? | Yes — `partitionCount: 3` works on developer tier. 3 partition queues auto-created. | P3 |
+| Broker MCP partition key config? | Yes — `create-queue` tool accepts `partitionCount` in `queueConfig`. | P3 |
+| A2A proxy: YAML or UI? | **REST API or UI only** — not a declarative config kind. | P4 |
+
+## Open questions — still unanswered
+- Which Agent Mesh features are Enterprise-only (eval UI, token budgets)?
+- Can `sam eval` test workflow paths (not just agent responses)?

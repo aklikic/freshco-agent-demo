@@ -9,7 +9,7 @@ Rule: open with the business problem, not the architecture. Use fictional brand 
 | 1 | Spec first | "Here's the Event Storming output (show spec.md section 4). Now design these events in Event Portal." | Event Storming → Event Portal MCP = spec-driven dev | step-1-spec |
 | 2 | Grounded codegen | "Implement the truck simulator and WMS consumer from the AsyncAPI spec" | Solace messaging skills ground MQTT/SMF code gen on best practices | step-2-codegen |
 | 3 | Infra by prompt | "Create a partitioned queue keyed by storeId on store/transfer/>, DMQ, 10-min TTL" → approve | Broker MCP + human review of changes | step-3-infra |
-| 4 | Agents as code | "Create the impact agent, severity decision and workflow; connect the LangGraph agent via A2A" | Agent Mesh config, hub across frameworks, `type: agent` node for HITL | step-4-agents |
+| 4 | Agents as code | "Create the impact agent, severity decision and workflow; connect the event mesh entrypoint" | Agent Mesh declarative config, event-driven trigger, error handling | step-4-agents |
 | 5 | Eval gate | Change a prompt → `sam eval` fails → agent fixes it | Regression blocked before production | step-5-evals |
 | 6 | Run it | Fire a truck delay → approval → transfer | Short business flow (see B) | main |
 
@@ -32,12 +32,15 @@ git commands on stage — it's assumed, like saving a file.
 2. **Event (1 min):** truck simulator publishes a delay over MQTT. Show the topic.
 3. **Fan-out (1 min):** same event in 3 queues — store ops, analytics, audit.
 4. **Agents work (2 min):** impact agent finds at-risk SKUs; decision = high (perishable items);
-   LangGraph replenishment agent (via A2A) proposes transfer of 40 crates from store 017.
+   replenishment agent proposes transfer from store 017.
    _If asked about other paths: low = log only, medium = auto-approve (no human gate). Show the
    workflow DAG in AM desktop to illustrate all three branches._
-5. **Human approves (1 min):** approval card appears in Agent Mesh desktop app (built-in HITL).
-   Show RBAC: store manager blocked above €500 (custom approval-router logic), regional manager approves.
-   _Talking point: tool-level HITL is built-in; value-based thresholds are custom logic on top._
+   _Note: ReplenishmentAgent is native Agent Mesh. LangGraph/A2A swap (T44) demonstrates
+   cross-framework interop — same workflow, different agent runtime._
+5. **Human approves (1 min):** approval step in the workflow (currently stubbed — always approves).
+   Show RBAC logic: store manager blocked above €500 (custom approval-router tool), regional manager approves.
+   _Talking point: tool-level HITL is built-in; value-based thresholds are custom logic on top.
+   Real HITL approval card: wire `hil.require_approval: true` on `submit_transfer` tool._
 6. **Action (1 min):** TransferRequested on partitioned queue → WMS consumes.
 7. **Resilience (1 min):** kill the WMS consumer mid-flow → restart → message redelivered, none lost.
 8. **Governance (2 min):** token usage per agent; Experiment Lab: frontier vs cheaper model scores.
@@ -50,8 +53,9 @@ git commands on stage — it's assumed, like saving a file.
   contributed to SolaceProducts/agent-plugins
 - **SDD proposal (T62):** `docs/solace-sdd-proposal.md` — concrete product feedback: layered skill
   architecture, Agent Mesh MCP server, SDD lifecycle, competitive positioning
-- **Gap tracker:** `docs/PLAN.md` "Gaps identified" section — real-world DX feedback from building
-  the demo, not theoretical
+- **Constitution (docs/constitution.md):** development rules distilled from every failure during build
+- **Setup log (docs/setup-log.md):** detailed build log with every command, error, and DX finding
+- **Gap tracker:** `docs/PLAN.md` "Gaps identified" section — real-world DX feedback
 
 ## Rehearsal checklist
 - [ ] Fresh broker state script (purge queues, reseed DB)

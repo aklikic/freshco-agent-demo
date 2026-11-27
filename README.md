@@ -32,11 +32,14 @@ claude
 | Doc | Purpose |
 |-----|---------|
 | `CLAUDE.md` | Project context and working rules |
-| `docs/spec.md` | What we're building (technology-agnostic) |
+| `docs/spec.md` | What we're building (technology-agnostic, 38 success criteria) |
 | `docs/PLAN.md` | How we're building it (Solace architecture + decisions) |
-| `docs/tasks.md` | 32 ordered tasks across 8 phases |
+| `docs/tasks.md` | Ordered tasks across 8 phases |
 | `docs/demo-script.md` | DevEx and business demo scripts |
-| `docs/solace-notes.md` | Research summary + interview questions |
+| `docs/constitution.md` | Development rules distilled from real build experience |
+| `docs/setup-log.md` | Detailed build log with every command and DX finding |
+| `docs/solace-notes.md` | Research summary + 15 interview questions with answers |
+| `docs/ep-ids.md` | Event Portal resource IDs for reference |
 
 ## Build phases
 
@@ -48,7 +51,7 @@ Each phase creates a git branch as a demo checkpoint:
 | 1 | `step-1-spec` | Event Portal: 7 events, 5 apps, AsyncAPI |
 | 2 | `step-2-codegen` | Truck simulator, WMS consumer, seed data |
 | 3 | `step-3-infra` | Queues via Broker MCP (fan-out, partitioned) |
-| 4 | `step-4-agents` | Agents, workflow DAG, A2A, HITL |
+| 4 | `step-4-agents` | Agents, workflow DAG, entrypoint, error handling |
 | 5 | `step-5-evals` | Eval dataset, CI gate, Experiment Lab |
 | 6 | `step-6-agent-mesh-skill` | Agent Mesh skill + SDD proposal |
 | 7 | main | Rehearsal, recordings, fallback tests |

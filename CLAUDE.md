@@ -14,6 +14,8 @@ See:
 - `docs/PLAN.md` — how we're building it (Solace-specific architecture + decisions)
 - `docs/tasks.md` — ordered implementation tasks with exit criteria
 - `docs/demo-script.md` — DevEx and business demo scripts
+- `docs/constitution.md` — development rules distilled from real build experience
+- `docs/setup-log.md` — detailed Phase 0-4 build log with DX findings
 
 ## Scenario (fictional — never use a real retailer's name, logo or data)
 FreshCo is a fictional Dutch grocery chain. A delivery truck to **store 042** is 3 hours late.
@@ -31,16 +33,17 @@ Truck simulator --MQTT--> logistics/shipment/delayed/NL/{storeId}/{shipmentId}
         ┌──────────────────────┼───────────────────────┐
   q.storeops.delays      q.analytics.delays        q.audit.all
         │
-  Agent Mesh workflow (event-triggered, deterministic DAG)
-    1. ImpactAgent      — SQL over inventory + sales → at-risk SKUs
-    2. Decision node    — severity low / medium / high
+  Agent Mesh workflow (event-triggered via entrypoint, deterministic DAG)
+    1. ImpactAgent      — queries inventory + sales (stubbed tools) → at-risk SKUs
+    2. Switch node      — severity low / medium / high
        ├── low:    log only, no transfer
        ├── medium: ReplenishmentAgent → auto-approve (logged) → publish
        └── high:   ReplenishmentAgent → ApprovalAgent (HITL) → publish
-    3. ReplenishmentAgent — EXTERNAL LangGraph agent via A2A proxy
+    3. ReplenishmentAgent — native Agent Mesh agent (LangGraph/A2A swap deferred: T44)
     4. ApprovalAgent      — approval-router (custom threshold: store mgr ≤ €500)
-                            + submit_transfer (hil.require_approval: true)
+                            + submit_transfer (stubbed; real HITL: Phase 5+)
     5. Publish command  — store/transfer/requested/{storeId}/{transferId}
+    Error handling: retry_strategy + on_exit handlers + schema validation retries
         │
   q.wms.transfers (PARTITIONED queue, key = storeId, DMQ, TTL 10 min)
         │
@@ -100,6 +103,8 @@ Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}` — defined in `
 - Event Portal Designer MCP server (EA): SolaceProducts/solace-platform-mcp
   - CRUD for domains, apps, events, schemas; can export AsyncAPI
 - No Agent Mesh MCP server exists — all `sam` interaction is CLI only
-- Gemini as LLM provider (configured locally): frontier (e.g. 2.5 Pro) + cheaper (e.g. 2.5 Flash)
-- LangGraph (Python) for the ReplenishmentAgent, exposed over A2A
-- SQLite for inventory/sales sample data
+- Gemini 2.5 Pro as LLM provider (model: `gemini-pro` in Agent Mesh)
+- Agent Mesh desktop app v2.588.1 (install: `curl | sh`, platform API: localhost:8800)
+- Tools use hardcoded demo data (STR sandbox can't access host filesystem)
+- LangGraph/A2A for ReplenishmentAgent: **deferred** (T44) — currently native Agent Mesh agent
+- SQLite seed data exists (`data/seed.py`) but not used by agents — stubbed instead
