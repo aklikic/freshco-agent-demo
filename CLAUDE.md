@@ -11,7 +11,7 @@ Two demo modes share one codebase:
 
 See:
 - `sdd/spec.md` — what we're building (technology-agnostic)
-- `sdd/PLAN.md` — how we're building it (Solace architecture + decisions)
+- `sdd/plan.md` — how we're building it (Solace architecture + decisions)
 - `sdd/tasks.md` — ordered implementation tasks with exit criteria
 - `docs/demo-script.md` — DevEx and business demo scripts
 - `docs/setup-log.md` — detailed build log with DX findings
@@ -68,7 +68,7 @@ Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}` — defined in `
 
 ## Honest limitations to state if asked (credibility > hype)
 
-> Full gap analysis with workarounds in `sdd/PLAN.md` "Gaps identified" section.
+> Full gap analysis with workarounds in `sdd/plan.md` "Gaps identified" section.
 
 - No documented durable execution / checkpoint-resume for workflows → use idempotent steps;
   Temporal/Restate for long-running money-moving processes.

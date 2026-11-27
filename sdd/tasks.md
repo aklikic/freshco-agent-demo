@@ -1,6 +1,6 @@
 # Tasks
 
-> Dependency-ordered tasks derived from [PLAN.md](PLAN.md), implementing [spec.md](spec.md).
+> Dependency-ordered tasks derived from [plan.md](plan.md), implementing [spec.md](spec.md).
 > Each phase ends with a git branch (demo checkpoint). Tasks within a phase are sequential
 > unless marked parallel.
 
@@ -303,7 +303,7 @@ flowchart TD
   4. Low → log only, end
   5. Medium → `type: agent` → ReplenishmentAgent (A2A) → `type: tool` → publish (auto-approved)
   6. High → `type: agent` → ReplenishmentAgent (A2A) → `type: agent` → ApprovalAgent (HITL) → `type: tool` → publish
-  Workflow matches the DAG in PLAN.md.
+  Workflow matches the DAG in plan.md.
 - **Where:** Claude Code → verify flow in AM desktop workflow visualizer.
 - **Exit:** Workflow loads without errors. Visual in AM desktop matches expected DAG.
 

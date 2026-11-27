@@ -20,7 +20,7 @@ The FreshCo demo — a complete, working Agent Mesh solution you can run and stu
 | Doc | Purpose |
 |-----|---------|
 | [spec.md](sdd/spec.md) | What we built — 7 events, 5 agents, 38 success criteria |
-| [PLAN.md](sdd/PLAN.md) | How we built it — Solace architecture, 8 design decisions |
+| [PLAN.md](sdd/plan.md) | How we built it — Solace architecture, 8 design decisions |
 | [tasks.md](sdd/tasks.md) | Ordered tasks across 8 phases |
 
 **Other docs:**

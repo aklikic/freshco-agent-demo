@@ -539,7 +539,7 @@ flowchart TD
 **Deployment note:** This agent runs as a separate service with its own lifecycle — it is
 not embedded in the main workflow runtime. This is a spec-level choice: the replenishment
 logic may be owned by a different team, updated independently, or replaced without changing
-the workflow. The implementation plan (PLAN.md D4) uses this separation to demonstrate
+the workflow. The implementation plan (plan.md D4) uses this separation to demonstrate
 cross-framework agent interoperability.
 
 ```mermaid
