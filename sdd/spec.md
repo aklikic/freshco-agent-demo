@@ -2,6 +2,20 @@
 
 > Technology-agnostic. This spec defines *what* the system does, not *how* it's built.
 
+### What changed during build
+
+This spec was written before implementation. These items changed:
+
+- **ReplenishmentAgent:** spec says "separate service" (section 7.3) — built as a **native
+  Agent Mesh agent**. LangGraph/A2A swap deferred. Same behavior, different runtime.
+- **Tools:** spec defines SQL tools querying read models — tools are **stubbed with hardcoded
+  demo data** because the STR sandbox blocks host filesystem access.
+- **HITL:** spec defines approval rules (section 7.4) — HITL works via **desktop app chat
+  or CLI only**, not via event mesh entrypoint (requires interactive session).
+- **A2A governance (G5):** not tested — ReplenishmentAgent is native, not external.
+
+See `setup-log.md` for the full build evidence.
+
 ## 1. Business problem
 
 A grocery chain loses revenue when delivery trucks arrive late and shelves go empty before

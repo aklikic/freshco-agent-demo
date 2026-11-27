@@ -3,6 +3,22 @@
 > Derived from [spec.md](spec.md). This document covers *how* we build it — platform choices,
 > architecture decisions, and the Solace-specific design.
 
+### What changed during build
+
+- **D4 (ReplenishmentAgent):** planned as LangGraph via A2A proxy — built as **native Agent
+  Mesh agent**. A2A swap deferred. Architecture diagram shows A2A but actual implementation
+  uses `mesh/agents/replenishment-agent.yaml` with the same toolset as ImpactAgent.
+- **Tools:** planned as SQL tools querying SQLite — built as **stubbed tools with hardcoded
+  data**. STR sandbox blocks host filesystem. `execute_sql_query` binary only in K8s STR.
+- **HITL:** `toolsetConfigs.hil` has a **stickiness bug** — leaks across agents sharing a
+  toolset. Workaround: separate eval agent without toolset.
+- **Entrypoint:** not in original plan — added as T46b. Event mesh entrypoint connects
+  desktop Agent Mesh to Solace Cloud broker.
+- **Error handling:** added retry_strategy, on_exit handlers, validation_max_retries —
+  not in original plan.
+
+See `setup-log.md` for the full build evidence.
+
 ## Why Solace
 
 The spec requires: event-driven trigger, fan-out to multiple consumers, cross-framework agent

@@ -4,6 +4,18 @@
 > Each phase ends with a git branch (demo checkpoint). Tasks within a phase are sequential
 > unless marked parallel.
 
+### What changed during build
+
+- **All phases 0-6 completed.** Phase 7 (rehearsal) partially done.
+- **T43:** ReplenishmentAgent built as native Agent Mesh agent (not LangGraph).
+- **T44 (LangGraph/A2A swap):** deferred — not on critical path.
+- **T46b added:** event mesh entrypoint (not in original task list).
+- **T41 tools:** stubbed with hardcoded data (STR sandbox constraint).
+- **T53 (CI gate), T54 (Experiment Lab), T55 (token budgets):** deferred.
+- **Eval approach:** separate eval agent + eval workflow to work around HITL stickiness bug.
+
+See `setup-log.md` for the full build evidence.
+
 ## Task dependency graph
 
 ```mermaid
