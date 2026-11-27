@@ -1,0 +1,82 @@
+# Solace Agent Mesh — DX Feedback
+
+> What we found building a complete Agent Mesh solution with Claude Code as the harness.
+> Every item is grounded in a real friction point from `setup-log.md`.
+
+## Context
+
+We built the FreshCo Stock-out Firefighter demo end-to-end: event design (EP MCP) →
+queues (Broker MCP) → agents + workflow + toolsets + entrypoint (sam CLI) → HITL →
+evals (sam eval). ~90% harness-driven, ~10% manual (account creation, API keys, visual verification).
+
+## What works well
+
+- **Broker MCP (54 tools)** — queue creation, subscription management, all from Claude Code
+- **Event Portal MCP** — domain/event/schema CRUD works (AsyncAPI export is broken — see below)
+- **sam config plan/apply** — declarative config is solid, deploy sequence is clear
+- **sam eval** — workflow evaluation (Early Access) with LLM judge, 5/5 pass on our dataset
+- **sam toolset init** — scaffolding saves hours vs writing from scratch
+- **Built-in skills (30)** — excellent content inside the desktop app
+- **HITL** — approval cards work in interactive sessions, `--hil-auto-approve/--hil-deny` for testing
+- **Desktop app Activities** — full agent trace with tool calls, timing, token usage
+
+## Friction points
+
+### Critical (blocked development)
+
+| # | Problem | Impact | Our workaround |
+|---|---------|--------|----------------|
+| 1 | **Token invalidation** — org-level session exclusivity. Concurrent API clients using different tokens invalidate each other. | Required 4+ token regenerations. Most disruptive DX issue. | Separate tokens per consumer. Wrapper script sources `.env`. |
+| 2 | **STR sandbox blocks host filesystem** — custom tools can't access local files. `execute_sql_query` only in K8s STR, not desktop. | Any data-driven tool fails in desktop. | Stubbed tools with hardcoded demo data. |
+| 3 | **HITL config sticky across agents** — `toolsetConfigs.hil` persists and leaks to other agents sharing the same toolset. | Eval runs fail. Can't toggle HITL. | Separate eval agent (no toolset) + eval workflow. |
+
+### Significant (added friction)
+
+| # | Problem | Impact | Our workaround |
+|---|---------|--------|----------------|
+| 4 | **No Agent Mesh MCP server** | Must shell out to `sam` and parse text. | Skills with CLI reference docs. |
+| 5 | **Built-in skills locked in desktop app** | External AI assistants have no grounding. ~8 iterations to get workflow right. | Built our own skill (21 files). |
+| 6 | **A2A proxy not declarative config** | Can't manage full mesh as code. | Deferred A2A. Native agent instead. |
+| 7 | **AsyncAPI export removed from EP MCP** | Can't export event designs from harness. | Local generation script. |
+
+### Minor (workaround exists)
+
+| # | Problem | Our workaround |
+|---|---------|----------------|
+| 8 | `log_message` builtin not in desktop STR | Replaced with agent node |
+| 9 | `sam` not on PATH after install | Manual alias |
+| 10 | Model `apiBase` not in schema example | Trial and error |
+| 11 | `developer` as both serviceTypeId and serviceClassId | Documented valid combos |
+| 12 | HITL requires interactive session (no entrypoint HITL) | Demo via chat; E2E via entrypoint separately |
+| 13 | Manifest variables > env (can't override) | Use env only, not manifest variables block |
+| 14 | `output_schema_override` on workflow nodes, not agent YAML | Documented in constitution |
+
+## Suggestions (ranked by impact)
+
+### Quick wins (one quarter)
+
+1. **Publish built-in skills as external agent-plugins** — the content exists, just needs
+   packaging. Biggest single DX improvement.
+2. **Fix token invalidation** — tokens should survive org state changes.
+3. **HITL config isolation** — per-agent, not per-toolset. Clear on remove.
+4. **Add `apiBase` to model schema example** — `sam config schema example model` is misleading.
+5. **Add `sam` to PATH** in desktop installer.
+
+### Medium term (two quarters)
+
+6. **Agent Mesh MCP server** — structured JSON responses for agent/workflow/eval operations.
+7. **Fix STR sandbox for desktop** — ship `execute_sql_query` binary or allow filesystem access.
+8. **A2A proxy as declarative config kind** — manage full mesh as code.
+9. **Fix AsyncAPI export in EP MCP** — replacement endpoint not exposed.
+
+### Longer term
+
+10. **`sam validate`** — check implementation matches spec (topics, tools, schemas).
+11. **`sam toolset invoke`** — test tools locally outside the sandbox.
+12. **`sam workflow test`** — test individual workflow paths without full deploy.
+
+## Competitive context
+
+Agent Mesh's governance + event-driven + eval combination is unique — no competitor
+(LangGraph, Bedrock AgentCore, Azure AI Foundry) has all three. The gap is **developer reach**:
+the skills and MCP that make this accessible beyond the desktop app.

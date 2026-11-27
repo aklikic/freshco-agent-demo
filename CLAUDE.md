@@ -15,7 +15,7 @@ See:
 - `sdd/tasks.md` — ordered implementation tasks with exit criteria
 - `docs/demo-script.md` — DevEx and business demo scripts
 - `setup-log.md` — detailed build log with DX findings
-- `docs/solace-sdd-proposal.md` — product feedback for Solace
+- `docs/solace-dx-feedback.md` — DX feedback for Solace
 - `.claude/skills/agent-mesh/references/constitution.md` — development rules
 
 ## Scenario (fictional — never use a real retailer's name, logo or data)

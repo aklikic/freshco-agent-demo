@@ -51,7 +51,7 @@ doc templates, and config templates. It's standalone — drives the full SDD pro
 
 | Doc | Purpose |
 |-----|---------|
-| [solace-sdd-proposal.md](docs/solace-sdd-proposal.md) | DX gap analysis, 14 friction points with workarounds, skill architecture, competitive positioning, roadmap |
+| [solace-dx-feedback.md](docs/solace-dx-feedback.md) | DX gap analysis — 14 friction points with workarounds and suggestions |
 
 ---
 
