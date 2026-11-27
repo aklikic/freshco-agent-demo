@@ -59,6 +59,8 @@ flowchart TD
 
 ## SDD-generated docs
 
+Built using the [SDD methodology](docs/sdd-methodology.md).
+
 | File | Purpose |
 |------|---------|
 | [sdd/spec.md](sdd/spec.md) | What we built — 7 events, 5 agents, 38 success criteria |
