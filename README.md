@@ -44,6 +44,7 @@ cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
 | File | Purpose |
 |------|---------|
 | [docs/sdd-methodology.md](docs/sdd-methodology.md) | Why SDD, the process, standalone vs domain extension |
+| [docs/ci-cd.md](docs/ci-cd.md) | CI/CD pipeline — stages, environment promotion, rollback, GitHub Actions example |
 
 ### Present at a conference
 

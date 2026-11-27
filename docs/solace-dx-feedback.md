@@ -74,9 +74,39 @@ evals (sam eval). ~90% harness-driven, ~10% manual (account creation, API keys, 
 
 ### Longer term
 
-10. **`sam validate`** — check implementation matches spec (topics, tools, schemas).
-11. **`sam toolset invoke`** — test tools locally outside the sandbox.
-12. **`sam workflow test`** — test individual workflow paths without full deploy.
+10. **`sam toolset invoke`** — test tools locally outside the sandbox.
+11. **`sam workflow test`** — test individual workflow paths without full deploy.
+
+## CI/CD considerations
+
+See [docs/ci-cd.md](ci-cd.md) for the full CI/CD pipeline guide (stages, environment
+promotion, rollback, GitHub Actions example).
+
+Agent Mesh has solid CI/CD foundations: environment promotion (`--target` + `SAM_PLATFORM_TOKEN`),
+eval as CI gate (`--threshold`, exits non-zero), headless evals (`--url`), config-as-code
+(`plan`/`apply`/`pull`), and reproducible deploys (`${VAR}` substitution).
+
+### Remaining gap: HITL incompatible with evals and scheduled tasks
+
+HITL is configured per-tool in toolset YAML (`hil.require_approval: true`). When a tool is
+gated, it blocks for human approval. This works in interactive sessions (desktop app chat,
+CLI with `--hil-auto-approve` / `--hil-deny`).
+
+But in unattended contexts — evals (`sam eval run`), scheduled tasks, entrypoint-triggered
+workflows — there's no human to approve. The behavior:
+- **Scheduled tasks:** HITL causes the run to fail.
+- **Entrypoint-triggered workflows:** HITL is silently skipped (tool executes ungated).
+- **Evals:** HITL blocks the eval run. `--hil-auto-approve` works for `sam task send` but
+  is not available on `sam eval run`.
+
+The `toolsetConfigs.hil` setting is per-toolset, not per-agent or per-environment. So enabling
+HITL for production means it's also enabled for evals — unless you create a separate eval agent
+that doesn't use the toolset (our workaround).
+
+- **Current workaround:** separate eval agent (no toolset, hardcoded "approved" response) +
+  separate eval workflow. Two agents, two workflows for the same logic.
+- **What would help:** per-environment HITL toggle (`hil.enabled: ${HITL_ENABLED}`), or
+  `--skip-hitl` flag on `sam eval run`, or HITL scoped per-agent instead of per-toolset.
 
 ## Competitive context
 
