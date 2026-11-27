@@ -18,40 +18,47 @@ triggered by an event, in under 60 seconds.
 
 ---
 
-## This repo contains
+## "I want to..."
 
-### 1. Reference Implementation
-
-A complete, working Agent Mesh solution you can run and study.
+### Run the demo
 
 | File | Purpose |
 |------|---------|
 | [sdd/spec.md](sdd/spec.md) | What we built — 7 events, 5 agents, 38 success criteria |
 | [sdd/plan.md](sdd/plan.md) | How we built it — Solace architecture, 8 design decisions |
 | [sdd/tasks.md](sdd/tasks.md) | Ordered tasks across 8 phases |
-| [setup-log.md](setup-log.md) | Build evidence — every command, error, fix, DX finding |
+| [presentation/demo-script.md](presentation/demo-script.md) | Demo beats (conference 6min, DevEx 20min, business 10min) |
 
-### 2. Reusable Skill + SDD Process
-
-Copy the skill to any project and start building your own Solace solution.
-
-| File | Purpose |
-|------|---------|
-| [.claude/skills/agent-mesh/](.claude/skills/agent-mesh/) | Standalone skill — 21 files (references, constitution, templates, SDD workflow) |
-| [docs/solace-sdd-getting-started.md](docs/solace-sdd-getting-started.md) | How to use the skill |
-| [docs/sdd-methodology.md](docs/sdd-methodology.md) | Why SDD, the process, standalone vs domain extension |
+### Build my own use case
 
 ```bash
 cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
 ```
 
-### 3. Presentation + Feedback
+| File | Purpose |
+|------|---------|
+| [.claude/skills/agent-mesh/](.claude/skills/agent-mesh/) | Standalone skill — 21 files, copy and go |
+| [docs/solace-sdd-getting-started.md](docs/solace-sdd-getting-started.md) | How to get started |
+
+### Understand the SDD process
+
+| File | Purpose |
+|------|---------|
+| [docs/sdd-methodology.md](docs/sdd-methodology.md) | Why SDD, the process, standalone vs domain extension |
+| [setup-log.md](setup-log.md) | Build evidence — every command, error, fix, DX finding |
+
+### Present at a conference
 
 | File | Purpose |
 |------|---------|
 | [presentation/deck.md](presentation/deck.md) | 11-slide deck — speed, control, resilience, day 2, democratize |
-| [presentation/demo-script.md](presentation/demo-script.md) | Demo beats for 3 modes (conference 6min, DevEx 20min, business 10min) |
-| [docs/solace-dx-feedback.md](docs/solace-dx-feedback.md) | DX gap analysis — 14 friction points with workarounds and suggestions |
+| [presentation/demo-script.md](presentation/demo-script.md) | Demo beats aligned with deck slides |
+
+### Give feedback to Solace
+
+| File | Purpose |
+|------|---------|
+| [docs/solace-dx-feedback.md](docs/solace-dx-feedback.md) | 14 friction points with workarounds and suggestions |
 
 ---
 
