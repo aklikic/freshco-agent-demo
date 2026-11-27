@@ -4,9 +4,9 @@ description: "Subscribes to ShipmentDelayed events on the Solace Cloud broker an
 spec:
   type: event_mesh
   values:
-    broker_url: "tcps://mr-connection-cs19ck9bps5.messaging.solace.cloud:55443"
-    broker_vpn: "msgvpn-uva3r192unq"
-    broker_username: "solace-cloud-client"
+    broker_url: "${SOLACE_SMF_URL}"
+    broker_vpn: "${SOLACE_VPN}"
+    broker_username: "${SOLACE_USERNAME}"
     broker_password: "${SOLACE_PASSWORD}"
     tls_skip_verify: "false"
     event_rules:

@@ -27,3 +27,9 @@ Thumbs.db
 *.mp4
 *.mov
 docs/screenshots/
+
+# Toolset build artifacts
+mesh/toolsets/*/src/dist/
+
+# SAM CLI logs
+*.log

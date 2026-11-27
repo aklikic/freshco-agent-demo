@@ -3,7 +3,12 @@
 # Run: source .env && bash scripts/verify-infra.sh
 set -euo pipefail
 
-SEMP="https://mr-connection-cs19ck9bps5.messaging.solace.cloud:943/SEMP/v2/monitor/msgVpns/msgvpn-uva3r192unq"
+: "${SOLACE_SEMP_URL:?Missing SOLACE_SEMP_URL}"
+: "${SOLACE_SEMP_USERNAME:?Missing SOLACE_SEMP_USERNAME}"
+: "${SOLACE_SEMP_PASSWORD:?Missing SOLACE_SEMP_PASSWORD}"
+: "${SOLACE_VPN:?Missing SOLACE_VPN}"
+
+SEMP="${SOLACE_SEMP_URL}/SEMP/v2/monitor/msgVpns/${SOLACE_VPN}"
 AUTH="-u ${SOLACE_SEMP_USERNAME}:${SOLACE_SEMP_PASSWORD}"
 
 echo "=== Infrastructure Verification ==="
