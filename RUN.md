@@ -2,6 +2,21 @@
 
 > Tell Claude Code: "Help me set up and run the FreshCo demo following RUN.md"
 
+### Platform notes
+
+This demo was built and tested on **macOS (Apple Silicon)**. Key differences on other platforms:
+
+| | macOS | Windows | Linux |
+|---|-------|---------|-------|
+| Agent Mesh install | `curl \| sh` → DMG | PowerShell: `irm ... \| iex` | `curl \| sh` (experimental) |
+| sam CLI path | `/Applications/Solace Agent Mesh.app/Contents/MacOS/sam-desktop` | `%LocalAppData%\Programs\sam\sam-desktop.exe` | `~/.local/bin/sam-desktop` |
+| STR cache | `~/Library/Application Support/sam/` | `%AppData%\sam\` | `~/.config/sam/` |
+| Go binary | `~/go/bin/server` | `%GOPATH%\bin\server.exe` | `~/go/bin/server` |
+| Shell scripts | `bash scripts/*.sh` | Use Git Bash or WSL | `bash scripts/*.sh` |
+
+The Agent Mesh desktop app works on all three platforms. The Solace Cloud broker and
+MCP servers are platform-independent. Python code and mesh/ YAML configs work everywhere.
+
 ## Phase 1: Install dependencies
 
 ```bash
