@@ -195,7 +195,45 @@ claude
 
 ---
 
-## Slide 9: Key Takeaways
+## Slide 9: Day 2 — Local to Production in Minutes
+
+**What you build locally IS production-ready.**
+
+```mermaid
+flowchart LR
+    subgraph Local["Local (what we just built)"]
+        D[Desktop app<br/>embedded broker]
+        S[sam config apply]
+    end
+
+    subgraph Production["Production (same config, zero rework)"]
+        K[Kubernetes<br/>Agent Mesh]
+        B[Solace Cloud broker<br/>multi-region HA]
+        M[Monitoring<br/>budgets, RBAC]
+    end
+
+    S -->|same YAML| K
+    D -->|same queues| B
+
+    style Local fill:#3498db,color:#fff
+    style Production fill:#27ae60,color:#fff
+```
+
+- **Same `sam config apply`** — the declarative config you wrote locally deploys to K8s
+- **Same queues + topics** — Solace Cloud broker scales from dev to production
+- **Multi-region HA** — Event Mesh + DMR replicates across regions. Topic taxonomy `{country}` level enables regional routing
+- **Built-in governance** — RBAC, token budgets, audit trail, evals as CI gate
+- **Almost zero ops** — Solace manages the broker, STR runs your tools, platform scales agents
+
+**No re-architecture. No "works on my machine." The demo IS the production deployment.**
+
+> Speaker notes: This is the Solace platform advantage over LangGraph/CrewAI — they give
+> you a framework, you still need to figure out deployment, scaling, HA, monitoring.
+> Solace gives you the platform. What runs on your laptop runs in production.
+
+---
+
+## Slide 10: Key Takeaways
 
 1. **Spec-driven, not prompt-driven** — Event Storming → spec → plan → build → eval.
    The AI harness follows the spec, not ad-hoc prompts.
@@ -206,15 +244,15 @@ claude
 3. **Governed by default** — HITL approval, eval regression gate, deterministic
    workflow. Every AI decision is audited, costed, and tested.
 
-4. **14 DX friction points documented** — with workarounds and suggestions.
-   Honest feedback makes the ecosystem better.
+4. **Local = production** — same config, same broker, same agents. Deploy to
+   Solace Cloud with multi-region HA and zero re-architecture.
 
 5. **Reusable** — the skill, constitution, and methodology transfer to any
-   Solace Agent Mesh use case.
+   Solace use case.
 
 ---
 
-## Slide 10: Try It
+## Slide 11: Try It
 
 **Repository:** github.com/aklikic/freshco-agent-demo
 

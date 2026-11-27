@@ -19,6 +19,9 @@ evals (sam eval). ~90% harness-driven, ~10% manual (account creation, API keys, 
 - **Built-in skills (30)** — excellent content inside the desktop app
 - **HITL** — approval cards work in interactive sessions, `--hil-auto-approve/--hil-deny` for testing
 - **Desktop app Activities** — full agent trace with tool calls, timing, token usage
+- **Local-to-production path** — same `sam config apply`, same broker config, same queues.
+  What runs on the desktop deploys to Solace Cloud with multi-region HA, RBAC, budgets.
+  Almost zero ops — the platform manages scaling, broker infrastructure, and agent runtime.
 
 ## Friction points
 
