@@ -152,9 +152,45 @@ flowchart LR
 No competitor has all three. The gap is developer reach — the skills and
 MCP that make this accessible to the broader developer community.
 
-## Part 6 — Roadmap recommendation
+## Part 6 — Skill distribution: standalone → domain extension
+
+The current skill operates in **standalone mode** — it drives the full SDD workflow
+(specify → plan → tasks → implement → test → eval) and provides Solace Agent Mesh
+domain knowledge. This works for immediate use but reinvents the SDD workflow.
+
+**For wider distribution**, the skill should be restructured as a **domain extension**
+that plugs into a standard SDD framework (e.g. SpecKit or similar). The framework
+drives the workflow (phases, human gates, exit conditions, conformance) while the
+skill provides only the Solace-specific grounding:
+
+```
+┌──────────────────────────────┐
+│  SDD Framework (drives flow)  │  specify → plan → tasks → implement → conform
+│  Templates, gates, exit conds │
+└──────────┬───────────────────┘
+           │ domain knowledge
+           ▼
+┌──────────────────────────────┐
+│  Agent Mesh Skill (domain)    │  agents, workflows, toolsets, HITL,
+│  References + constitution    │  entrypoints, evals, deploy, testing
+└──────────────────────────────┘
+```
+
+What transfers to the domain extension:
+- All 12 reference files (patterns, gotchas, sam CLI)
+- Constitution (universal Agent Mesh development rules)
+- Config templates (env, broker MCP, docker-compose, EP MCP wrapper)
+
+What the SDD framework provides (removed from skill):
+- Doc templates (spec, plan, tasks structure)
+- SDD workflow with human gates
+- Exit conditions and conformance checking
+- Git checkpoint management
+
+## Part 7 — Roadmap recommendation
 
 ### Quick wins (one quarter)
+- Restructure skill as domain extension for standard SDD frameworks
 - Publish built-in skills as external agent-plugins
 - Fix token invalidation (org-level session exclusivity)
 - Add `apiBase` to model schema example
