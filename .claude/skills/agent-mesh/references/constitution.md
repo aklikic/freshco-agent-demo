@@ -158,6 +158,8 @@ cli = tool_cli(my_tool)
 ## 6. Solace Cloud API
 
 ### Token management
+- **Never ask users to paste tokens into chat** — always instruct them to add tokens directly to `.env`
+- `.env` is the single source of truth for all credentials (gitignored, never committed)
 - Tokens have org-level session exclusivity — concurrent clients using different tokens can conflict
 - Use separate tokens: `SOLACE_EP_TOKEN` (EP MCP) + `SOLACE_CLOUD_TOKEN` (REST API)
 - Use a wrapper script (`scripts/ep-mcp.sh`) that sources `.env` as single token source

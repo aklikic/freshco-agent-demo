@@ -76,7 +76,10 @@ Check prerequisites and scaffold the project from bundled templates:
    - `references/constitution.md` → `.claude/skills/agent-mesh/references/constitution.md`
 
 2. Help the user with one-time manual steps:
-   - Solace Cloud account + API token (browser)
+   - Solace Cloud account (browser: https://console.solace.cloud/login/new-account)
+   - API tokens: ask the user to add them directly to `.env` (never paste tokens into chat):
+     - `SOLACE_CLOUD_TOKEN` — Account → Token Management, full permissions
+     - `SOLACE_EP_TOKEN` — same or separate token for Event Portal MCP
    - Agent Mesh desktop app: `curl -fsSL https://raw.githubusercontent.com/SolaceProducts/solace-agent-mesh/main/install/install.sh | sh`
    - Gemini API key in desktop app Models UI
 
