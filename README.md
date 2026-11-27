@@ -22,8 +22,8 @@ triggered by an event, in under 60 seconds.
 
 ### Explore or run the use case
 
-- [USE-CASE.md](USE-CASE.md) — architecture, SDD docs, implementation details
-- [RUN.md](RUN.md) — setup, deploy, and 6 demo scenarios with expected results
+See [USE-CASE.md](USE-CASE.md) — architecture, SDD docs, implementation details,
+and instructions to run the demo (harness-driven).
 
 ### Build my own use case
 
