@@ -4,17 +4,6 @@ A delivery truck to store 042 is 3 hours late. Agents detect which products will
 propose a store-to-store transfer, route it through human approval, and execute — all
 triggered by an event, in under 60 seconds.
 
-## Run it
-
-Tell Claude Code:
-
-```
-"Help me set up and run the FreshCo demo following RUN.md"
-```
-
-The harness reads [RUN.md](RUN.md) and walks you through: install dependencies,
-configure credentials, start services, deploy, and run 6 demo scenarios.
-
 ## Architecture
 
 ```mermaid

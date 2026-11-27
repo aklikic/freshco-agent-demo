@@ -20,10 +20,13 @@ triggered by an event, in under 60 seconds.
 
 ## "I want to..."
 
-### Explore or run the use case
+### Explore the use case
 
-See [USE-CASE.md](USE-CASE.md) — architecture, SDD docs, implementation details,
-and instructions to run the demo (harness-driven).
+See [USE-CASE.md](USE-CASE.md) — architecture, SDD docs, implementation details.
+
+### Run the demo
+
+Tell Claude Code: `"Help me set up and run the FreshCo demo following RUN.md"`
 
 ### Build my own use case
 
