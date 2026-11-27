@@ -1,6 +1,6 @@
 ---
 name: solace-agent-mesh-development
-description: Build, test, and deploy Solace Agent Mesh agents, workflows, toolsets, and entrypoints. Grounded in real build experience from the FreshCo Stock-out Firefighter demo.
+description: Build, test, and deploy Solace Agent Mesh agents, workflows, toolsets, and entrypoints. Drives the full SDD process from spec to eval.
 triggers:
   - agent mesh
   - sam config
@@ -14,6 +14,12 @@ triggers:
   - human in the loop
   - approval
   - Agent Mesh
+  - build an agent
+  - build a workflow
+  - new use case
+  - event-driven
+  - stock-out
+  - shipment delay
 allowed_tools: Read Grep Glob Bash Write Edit WebFetch
 ---
 
@@ -22,6 +28,66 @@ allowed_tools: Read Grep Glob Bash Write Edit WebFetch
 You have access to Solace Agent Mesh development guidance grounded in real build experience.
 
 **Read ONLY the reference file you need, when you need it.** Do not read all files upfront.
+
+## First: detect the project state
+
+Before answering, check what exists:
+
+1. **No `docs/spec.md`?** → This is a new project. Start the SDD flow (see below).
+2. **Has `docs/spec.md` but no `mesh/` directory?** → Spec exists, needs implementation. Read `references/project-structure.md`.
+3. **Has `mesh/manifest.yaml`?** → Implementation in progress. Route to the right reference.
+4. **Has `mesh/experiments/`?** → Eval phase. Read `references/evals.md`.
+
+## New project → Drive the SDD flow
+
+When starting a new Agent Mesh project, drive these phases in order:
+
+### Phase 0: Setup
+Check prerequisites and scaffold the project from bundled templates:
+
+1. Copy templates to the project root:
+   - `templates/CLAUDE.md.template` → `CLAUDE.md` (edit: fill in scenario)
+   - `templates/env.example` → `.env.example` and `.env` (edit: credentials)
+   - `templates/broker-mcp-config.yaml` → `broker-mcp-config.yaml`
+   - `templates/docker-compose.yml` → `docker-compose.yml`
+   - `templates/ep-mcp.sh` → `scripts/ep-mcp.sh`
+   - `references/constitution.md` → `docs/sdd/constitution.md`
+
+2. Help the user with one-time manual steps:
+   - Solace Cloud account + API token (browser)
+   - Agent Mesh desktop app: `curl -fsSL https://raw.githubusercontent.com/SolaceProducts/solace-agent-mesh/main/install/install.sh | sh`
+   - Gemini API key in desktop app Models UI
+
+3. Configure MCP servers for Claude Code (Broker MCP + EP MCP).
+
+Read `references/project-structure.md` for the full config repo layout.
+
+### Phase 1: Specify
+Ask the user: **"Describe your use case in one paragraph — what event triggers what action?"**
+Then generate `docs/spec.md` with:
+- Business problem → Desired outcome → Scenario
+- Event Storming (Mermaid: events, commands, actors, read models)
+- Data model → Events (boundary + internal, with schemas)
+- Agents (trigger, command, input, output, tools)
+- Success criteria (functional, agent-level, integration, governance, eval)
+
+### Phase 2: Plan
+Generate `docs/PLAN.md`: map spec requirements to Solace capabilities.
+Design decisions, architecture diagram, harness-vs-console tracker.
+
+### Phase 3: Tasks
+Generate `docs/tasks.md`: dependency-ordered, exit criteria per task.
+
+### Phase 4: Build
+Drive implementation phase-by-phase:
+- Event design via EP MCP
+- Code from spec (simulators, consumers, seed data)
+- Infrastructure via Broker MCP (queues, subscriptions)
+- Agents + workflow + toolsets + entrypoint via `sam config apply`
+
+### Phase 5: Test + Eval
+- Testing pyramid: toolset validate → agent test → HITL test → E2E
+- Eval: dataset + evaluator + experiment → `sam eval run`
 
 ## Routing — find the reference by your question
 
@@ -39,7 +105,6 @@ You have access to Solace Agent Mesh development guidance grounded in real build
 | sam CLI commands? Flags? | `references/sam-cli.md` | (none — unique) |
 
 **Addendum** references cover real-world gotchas that the built-in skills don't document.
-Read the built-in skill first for the full design guide, then our addendum for deployment pitfalls.
 
 ## Delegation
 
@@ -52,6 +117,9 @@ For topics outside Agent Mesh agent/workflow development:
 ## Invariants
 
 1. All patterns verified against Solace Agent Mesh v2.588.1 (desktop app, Nov 2026)
-2. Content sourced from real build experience (docs/constitution.md + docs/setup-log.md)
+2. Content sourced from real build experience (docs/sdd/constitution.md)
 3. When in doubt, verify against live docs: `WebFetch` from docs.solace.com
 4. Never hardcode versions — check `sam --version` and `sam config schema show <kind>`
+5. Always scaffold toolsets with `sam toolset init` — never write from scratch
+6. Always declare `input_schema` on event-driven workflows
+7. Always use `output_schema_override` on workflow agent nodes that produce structured data

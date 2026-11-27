@@ -3,31 +3,30 @@
 > Harness-driven development with Claude Code. You describe what you want,
 > the harness builds it — grounded by the Agent Mesh skill and constitution.
 
-## Prerequisites (one-time setup)
+## Getting started
 
-Before starting, you need a Solace Cloud account and the Agent Mesh desktop app.
-Tell Claude Code:
-
-```
-"Help me set up Solace Agent Mesh for development. I need:
-- Solace Cloud account (free trial)
-- Agent Mesh desktop app
-- Broker MCP and Event Portal MCP configured
-- Gemini as LLM provider
-
-Follow the setup steps in docs/sdd/constitution.md section 8."
-```
-
-The harness will walk you through the install, create the broker via REST API,
-configure MCP servers, and verify everything works.
-
-## Install the skill
-
-Copy the Agent Mesh skill to your project so Claude Code has grounding:
+The only prerequisite is the **Agent Mesh skill**. It ships with everything
+you need: reference docs, constitution, templates, config files.
 
 ```bash
+# Copy the skill to your new project
 cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
+
+# Start Claude Code
+cd /path/to/your-project
+claude
 ```
+
+Then tell Claude Code:
+
+```
+"I want to build an event-driven agent solution for [your use case].
+Set up the project."
+```
+
+The skill detects there's no `docs/spec.md` → starts the SDD flow automatically.
+It scaffolds the project from bundled templates, walks you through the one-time
+manual steps (Solace Cloud account, API key), and starts the spec.
 
 ## The harness-driven SDD flow
 
@@ -152,41 +151,23 @@ The harness checks stub data completeness, prompt quality, and tool parameter ty
 
 ## What to copy for a new project
 
+Just the skill — it includes everything:
+
 ```bash
-NEW_PROJECT=/path/to/your-project
-
-# Harness context (Claude Code reads this automatically)
-cp docs/sdd/CLAUDE.md.template $NEW_PROJECT/CLAUDE.md
-# → Edit: fill in your scenario, architecture, stack
-
-# Universal Agent Mesh rules (copy as-is — not project-specific)
-mkdir -p $NEW_PROJECT/docs/sdd
-cp docs/sdd/constitution.md $NEW_PROJECT/docs/sdd/
-
-# Skill (Claude Code grounding — copy as-is)
-cp -r .claude/skills/agent-mesh $NEW_PROJECT/.claude/skills/
-
-# Config templates
-cp .env.example $NEW_PROJECT/
-cp broker-mcp-config.yaml $NEW_PROJECT/
-cp docker-compose.yml $NEW_PROJECT/
-mkdir -p $NEW_PROJECT/scripts
-cp scripts/ep-mcp.sh $NEW_PROJECT/scripts/
-
-# Then:
-cd $NEW_PROJECT
-cp .env.example .env   # fill in your credentials
-claude                  # start Claude Code — it reads CLAUDE.md automatically
+cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
 ```
 
-### What each file does
+The skill bundles:
 
-| File | Type | Edit for your project? |
-|------|------|----------------------|
-| `CLAUDE.md` | Harness context — Claude Code reads it on every session | **Yes** — fill in your scenario |
-| `docs/sdd/constitution.md` | Universal Agent Mesh development rules | **No** — copy as-is |
-| `.claude/skills/agent-mesh/` | Skill with 10 reference files | **No** — copy as-is |
-| `.env.example` | Env var template | **Yes** — your credentials |
-| `broker-mcp-config.yaml` | Broker MCP config (uses env vars) | **No** — works via env vars |
-| `docker-compose.yml` | Local broker fallback | **No** — copy as-is |
-| `scripts/ep-mcp.sh` | EP MCP wrapper (sources .env) | **No** — copy as-is |
+| Bundled in skill | Purpose | Scaffolded by harness to... |
+|-----------------|---------|---------------------------|
+| `references/` (10 files) | Agent Mesh development patterns | — (stays in skill) |
+| `references/constitution.md` | Universal development rules | `docs/sdd/constitution.md` |
+| `templates/CLAUDE.md.template` | Harness context template | `CLAUDE.md` (edited with your scenario) |
+| `templates/env.example` | Env var template | `.env.example` and `.env` |
+| `templates/broker-mcp-config.yaml` | Broker MCP config | `broker-mcp-config.yaml` |
+| `templates/docker-compose.yml` | Local broker fallback | `docker-compose.yml` |
+| `templates/ep-mcp.sh` | EP MCP wrapper | `scripts/ep-mcp.sh` |
+
+The harness copies these templates when you start Phase 0. You only edit
+`CLAUDE.md` (your scenario) and `.env` (your credentials).

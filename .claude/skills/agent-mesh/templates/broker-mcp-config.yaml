@@ -1,0 +1,17 @@
+# Broker MCP server config
+# See: https://github.com/SolaceProducts/solace-broker-mcp
+# Start: source .env && export SOLACE_SEMP_USERNAME SOLACE_SEMP_PASSWORD && \
+#   CONFIG_FILE=./broker-mcp-config.yaml ~/go/bin/server
+
+mcp_client_auth:
+  mode: disabled
+
+enable_write_tools: true
+
+brokers:
+  freshco-demo:
+    url: "${SOLACE_SEMP_URL}"
+    auth:
+      mode: basic
+      username: "${SOLACE_SEMP_USERNAME}"
+      password: "${SOLACE_SEMP_PASSWORD}"
