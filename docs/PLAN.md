@@ -307,7 +307,14 @@ pie title Where work happens
    messaging app development (JCSMP, Python) and topic best practices, but nothing for
    building Agent Mesh agents, workflows, A2A proxies, or evals. Our T61 fills this gap.
 
-7. **No native SDD loop (opportunity):** Agent Mesh has strong building blocks (`sam eval`,
+7. **HITL requires interactive session (architectural constraint):** Event mesh entrypoint-triggered
+   workflows run as `system:default` with no user session. HITL approval cards have nowhere to
+   appear. The tool executes without gating. For event-driven + HITL, you need a human-facing
+   entrypoint (Slack, Teams, webhook with UI). This isn't a bug — it's by design (background
+   tasks can't pause for human input). But it means the demo must trigger HITL via desktop app
+   chat, not via the event entrypoint.
+
+8. **No native SDD loop (opportunity):** Agent Mesh has strong building blocks (`sam eval`,
    `sam config plan/apply`, HITL, workflows) but no integrated spec-driven development cycle.
    Today we manually stitch spec → plan → tasks → implement → eval gate using Claude Code
    as the harness. A native SDD flow in Agent Mesh could look like:

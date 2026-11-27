@@ -39,15 +39,23 @@ Autonomous agents (workflow nodes): "You operate autonomously. Do not ask for cl
 - Keep schemas flat — deeply nested schemas fail more often
 
 ### HITL (Human-in-the-Loop)
-- Configure on the **toolset YAML** under `spec.config.hil.<tool_name>` (unprefixed name)
-- NOT on the agent YAML, NOT with the prefixed `toolset__tool` name
+- Configure via `toolsetConfigs` on the **agent YAML** (toolset YAML `spec.config.hil` didn't work in desktop)
+- Use **unprefixed** tool name (`submit_transfer`, not `transfer-tools__submit_transfer`)
 - `require_approval: true` gates every call to that tool
 - `approval_message` uses Go template syntax: `{{.param_name}}`
 - HITL only works on **agent** tool calls — workflow `type: tool` nodes bypass it
 - Route approval-needing tools through `type: agent` workflow nodes
-- Deterministic test: `sam task send --hil-auto-approve` (approve) or `--hil-deny <file>` (deny)
-- On deny: tool never executes, agent receives denial signal
-- On approve: tool executes normally
+
+**HITL requires an interactive user session:**
+- Works: desktop app chat, CLI `sam task send`, orchestrator-triggered workflow
+- Does NOT work: event mesh entrypoint (background, `system:default`, no session)
+- For demo: trigger workflow via desktop app chat to show HITL approval card
+- For production: use Slack/Teams entrypoint (has interactive session)
+
+**Testing:**
+- Approve: `sam task send --hil-auto-approve` (single command)
+- Deny: `sam task send` (blocks) → `sam task send --hil-deny <file>` (2-step)
+- Agent may retry after denial — tune prompt: "if denied, return denied immediately"
 
 ### Model config
 - `modelProvider` references a model by name — the model must exist and have a valid API key

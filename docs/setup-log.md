@@ -636,6 +636,20 @@ sam task send --insecure "Run the stockout-firefighter workflow with this event:
 - On deny: tool never executes, agent receives denial, sets decision="denied"
 - On approve: tool executes normally, agent gets result
 
+**HITL requires an interactive user session:**
+- HITL approval card appears when triggered from: desktop app chat, CLI `sam task send`, orchestrator
+- HITL does NOT gate when triggered from: event mesh entrypoint (background, no session)
+- Entrypoint-triggered workflows run as `system:default` with no interactive session → HITL silently passes through
+- For demo: trigger workflow via desktop app chat or CLI, NOT via entrypoint, to show HITL
+- For production: use Slack/Teams entrypoint which has an interactive session
+- This is a critical architectural constraint: event-driven + HITL requires a human-facing entrypoint
+
+**Agent retry on HITL denial:**
+- When HITL denies, the agent receives the denial but may retry the tool call
+  if the prompt says "MUST call submit_transfer"
+- After multiple denials, the workflow cancels
+- Fix: tune prompt to accept denial on first try — "if submit_transfer is denied, return denied immediately"
+
 **Deterministic vs eval testing distinction:**
 - **Deterministic:** tests the mechanical flow — approve → TransferRequested, deny → TransferDenied
   Tested with `--hil-auto-approve` and `--hil-deny` flags
