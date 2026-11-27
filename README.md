@@ -27,8 +27,8 @@ The FreshCo demo — a complete, working Agent Mesh solution you can run and stu
 
 | Doc | Purpose |
 |-----|---------|
-| [demo-script.md](demo-script.md) | DevEx (20 min) and business (10 min) demo scripts |
-| [setup-log.md](setup-log.md) | Build evidence — every command, error, fix, DX finding |
+| [demo-script.md](docs/demo-script.md) | DevEx (20 min) and business (10 min) demo scripts |
+| [setup-log.md](docs/setup-log.md) | Build evidence — every command, error, fix, DX finding |
 
 ### 2. Reusable Skill
 
@@ -37,7 +37,7 @@ The Agent Mesh development skill — copy it to any project and start building.
 | What | Where |
 |------|-------|
 | Skill (21 files) | [.claude/skills/agent-mesh/](.claude/skills/agent-mesh/) |
-| How to use it | [BUILD-YOUR-OWN.md](BUILD-YOUR-OWN.md) |
+| How to use it | [BUILD-YOUR-OWN.md](docs/BUILD-YOUR-OWN.md) |
 
 ```bash
 # Start a new project — just copy the skill
@@ -51,7 +51,7 @@ doc templates, and config templates. It's standalone — drives the full SDD pro
 
 | Doc | Purpose |
 |-----|---------|
-| [solace-sdd-proposal.md](solace-sdd-proposal.md) | DX gap analysis, 14 friction points with workarounds, skill architecture, competitive positioning, roadmap |
+| [solace-sdd-proposal.md](docs/solace-sdd-proposal.md) | DX gap analysis, 14 friction points with workarounds, skill architecture, competitive positioning, roadmap |
 
 ---
 
