@@ -153,14 +153,40 @@ The harness checks stub data completeness, prompt quality, and tool parameter ty
 ## What to copy for a new project
 
 ```bash
-# From this repo:
-cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
-cp .env.example /path/to/your-project/
-cp broker-mcp-config.yaml /path/to/your-project/
-cp docker-compose.yml /path/to/your-project/
-cp scripts/ep-mcp.sh /path/to/your-project/scripts/
+NEW_PROJECT=/path/to/your-project
 
-# Then in your project:
+# Harness context (Claude Code reads this automatically)
+cp docs/sdd/CLAUDE.md.template $NEW_PROJECT/CLAUDE.md
+# → Edit: fill in your scenario, architecture, stack
+
+# Universal Agent Mesh rules (copy as-is — not project-specific)
+mkdir -p $NEW_PROJECT/docs/sdd
+cp docs/sdd/constitution.md $NEW_PROJECT/docs/sdd/
+
+# Skill (Claude Code grounding — copy as-is)
+cp -r .claude/skills/agent-mesh $NEW_PROJECT/.claude/skills/
+
+# Config templates
+cp .env.example $NEW_PROJECT/
+cp broker-mcp-config.yaml $NEW_PROJECT/
+cp docker-compose.yml $NEW_PROJECT/
+mkdir -p $NEW_PROJECT/scripts
+cp scripts/ep-mcp.sh $NEW_PROJECT/scripts/
+
+# Then:
+cd $NEW_PROJECT
 cp .env.example .env   # fill in your credentials
-# Start Claude Code and go
+claude                  # start Claude Code — it reads CLAUDE.md automatically
 ```
+
+### What each file does
+
+| File | Type | Edit for your project? |
+|------|------|----------------------|
+| `CLAUDE.md` | Harness context — Claude Code reads it on every session | **Yes** — fill in your scenario |
+| `docs/sdd/constitution.md` | Universal Agent Mesh development rules | **No** — copy as-is |
+| `.claude/skills/agent-mesh/` | Skill with 10 reference files | **No** — copy as-is |
+| `.env.example` | Env var template | **Yes** — your credentials |
+| `broker-mcp-config.yaml` | Broker MCP config (uses env vars) | **No** — works via env vars |
+| `docker-compose.yml` | Local broker fallback | **No** — copy as-is |
+| `scripts/ep-mcp.sh` | EP MCP wrapper (sources .env) | **No** — copy as-is |
