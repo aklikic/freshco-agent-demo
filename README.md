@@ -26,7 +26,7 @@ See [USE-CASE.md](USE-CASE.md) — architecture, SDD docs, implementation detail
 
 ### Run the demo
 
-Tell Claude Code: `"Help me set up and run the FreshCo demo following RUN.md"`
+Tell Claude Code: `"Help me set up and run the FreshCo demo following RUN-DEMO.md"`
 
 ### Build my own use case
 
@@ -63,7 +63,7 @@ cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
 
 ## Current scope and next steps
 
-**Built for Claude Code** — the skill, templates, and RUN.md instructions are designed
+**Built for Claude Code** — the skill, templates, and RUN-DEMO.md instructions are designed
 for Claude Code as the harness. The domain knowledge (references, constitution) is
 harness-agnostic, but the SDD workflow and project detection logic are Claude Code-specific.
 
