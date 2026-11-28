@@ -273,31 +273,69 @@ flowchart LR
   </div>
 </div>
 
-<!-- 7: Resilience -->
-<div class="slide" data-notes="Every one of these was configured in YAML and tested. HITL: approval card in desktop app, store manager threshold at €500, regional manager unlimited. Partitioned queues: ordering per store, parallelism across stores. DMQ: poison messages don't block the queue. TTL: stale proposals expire after 10 minutes. Idempotency: replay the same event, no duplicate transfer — WMS deduplicates on transferId. Full audit: every event in audit queue via greater-than subscription, every agent decision in Activities with tool calls and timing. Eval as CI gate: sam eval run exits non-zero, blocks bad deploys. Not a roadmap — working today.">
+<!-- 7: What Solace brings — platform -->
+<div class="slide" data-notes="Three layers, one platform. Event Portal: design events, schemas, AsyncAPI — the AI harness uses it via MCP to design and the human reviews at the gate. Agent Mesh: build, test, eval locally — agents, workflows, HITL, evals. The harness integrates via CLI (MCP coming). Solace Platform: Event Broker + Agent Mesh runtime for production — multi-region HA, RBAC, token budgets, monitoring. Governance cuts across all three: HITL approval, audit trail, schema validation, eval gates. Developer tooling: Broker MCP (60 tools), Event Portal MCP, sam CLI, reusable skill (21 files). No other platform combines event infrastructure, event design, and agentic AI with governance built in.">
   <div class="accent-bar"></div>
-  <h2>Governed by default</h2>
-  <div class="cards cards-3" style="margin-top:12px;">
-    <div class="card"><div class="card-icon">🔒</div><h3>Human approval</h3><p>HITL per tool<br>role-based thresholds</p></div>
-    <div class="card"><div class="card-icon">📦</div><h3>Resilient queues</h3><p>Partitioned · DMQ<br>TTL · retry</p></div>
-    <div class="card"><div class="card-icon">🔁</div><h3>Idempotent</h3><p>Dedupe on transferId<br>replay-safe</p></div>
-    <div class="card"><div class="card-icon">📋</div><h3>Full audit</h3><p>Audit queue<br>Activities trace</p></div>
-    <div class="card"><div class="card-icon">⚡</div><h3>Error handling</h3><p>Retry → schema retry<br>→ on_exit → DMQ</p></div>
-    <div class="card"><div class="card-icon">🛡️</div><h3>Eval regression</h3><p>CI gate<br>blocks bad deploys</p></div>
+  <h2>What Solace brings to SDD</h2>
+  <p style="font-size:1.1rem;opacity:.7;margin-bottom:12px;">Each Solace layer powers a phase of the development lifecycle.</p>
+  <div class="cards cards-3" style="margin-top:16px;">
+    <div class="card" style="border-color:var(--blue);text-align:center;">
+      <div class="card-icon">📋</div>
+      <h3 style="color:var(--blue);">Event Portal</h3>
+      <p style="font-size:.95rem;opacity:.85;">Event design<br><strong>Domains · events · schemas · AsyncAPI</strong></p>
+    </div>
+    <div class="card" style="border-color:var(--purple);text-align:center;">
+      <div class="card-icon">🤖</div>
+      <h3 style="color:var(--purple);">Agent Mesh</h3>
+      <p style="font-size:.95rem;opacity:.85;">Build, test, eval locally<br><strong>Agents · workflows · HITL · evals</strong></p>
+    </div>
+    <div class="card" style="border-color:var(--green);text-align:center;">
+      <div class="card-icon">🚀</div>
+      <h3>Solace Platform</h3>
+      <p style="font-size:.95rem;opacity:.85;">Production-ready day 2<br><strong>Event Broker · Agent Mesh runtime</strong></p>
+    </div>
+  </div>
+  <div style="margin-top:10px;padding:10px 20px;border-radius:8px;background:rgba(255,107,53,0.1);border:1px solid var(--orange);text-align:center;">
+    <span style="font-size:.85rem;font-weight:600;color:var(--orange);">🛡️ Governance across all layers</span>
+    <span style="font-size:.8rem;opacity:.6;margin-left:12px;">HITL · RBAC · audit trail · token budgets · eval gates · schema validation</span>
+  </div>
+  <div style="border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:16px;margin-top:10px;background:rgba(255,255,255,0.03);">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+      <div style="text-align:center;">
+        <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+          <div style="background:rgba(52,152,219,0.2);border:1px solid var(--blue);border-radius:6px;padding:6px 12px;font-size:.8rem;">📋 Spec</div>
+          <div style="background:rgba(52,152,219,0.2);border:1px solid var(--blue);border-radius:6px;padding:6px 12px;font-size:.8rem;">📐 Plan</div>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+          <div style="background:rgba(155,89,182,0.2);border:1px solid var(--purple);border-radius:6px;padding:6px 12px;font-size:.8rem;">🔧 Build</div>
+          <div style="background:rgba(155,89,182,0.2);border:1px solid var(--purple);border-radius:6px;padding:6px 12px;font-size:.8rem;">🧪 Test</div>
+          <div style="background:rgba(155,89,182,0.2);border:1px solid var(--purple);border-radius:6px;padding:6px 12px;font-size:.8rem;">✅ Eval</div>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+          <div style="background:rgba(0,200,149,0.2);border:1px solid var(--green);border-radius:6px;padding:6px 12px;font-size:.8rem;">🚀 Deploy</div>
+          <div style="background:rgba(0,200,149,0.2);border:1px solid var(--green);border-radius:6px;padding:6px 12px;font-size:.8rem;">📡 Operate</div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--orange);margin-top:10px;font-weight:600;">SDD</div>
   </div>
 </div>
 
 <!-- 8: Live demo -->
-<div class="slide" data-notes="6 minutes total. Beat 1: fire the simulator, show the event arriving in 3 queues via Broker MCP list-queues. Beat 2: watch Activities in the desktop app — uncheck 'Show my sessions only' to see entrypoint-triggered tasks. Agents assess, propose. Beat 3: approval card appears in the desktop app. Click approve → TransferRequested. Or deny → no WMS action. Beat 4: sam eval run, show 5/5 pass. Break a prompt intentionally, show it fails. Fix it, show it passes. Regression blocked. Have fallback branches ready (git checkout step-N).">
+<div class="slide" data-notes="6 minutes total. Beat 1: fire the simulator, show the event arriving in 3 queues via Broker MCP list-queues. Beat 2: watch Activities in the desktop app — uncheck 'Show my sessions only' to see entrypoint-triggered tasks. Agents assess, propose. Beat 3: approval card appears in the desktop app. Click approve → TransferRequested. Or deny → no WMS action. Beat 4: sam eval run, show pass. Break a prompt intentionally, show it fails. Fix it, show it passes. Regression blocked. Have fallback branches ready (git checkout step-N).">
   <div class="accent-bar"></div>
   <h2>Live demo</h2>
   <div class="chart">
     <pre class="mermaid">
 flowchart LR
-    B1["🚛 Event\nTruck delayed\n→ 3 queues"] --> B2["🔍 Assess\nMilk, bread at risk\nSeverity = high"]
-    B2 --> B3["📦 Propose\nTransfer from\nstore 017, €44"]
-    B3 --> B4["👤 Approve\nApproval card\nin desktop app"]
-    B4 --> B5["✅ Eval gate\n5/5 pass\n100% excellent"]
+    B1["🚛 Truck delayed\nfan-out to 3 queues"] --> B2["🔍 Agents assess\nat-risk products\nseverity = high"]
+    B2 --> B3["📦 Propose transfer\nfrom nearest store"]
+    B3 --> B4["👤 Human approves\napproval card"]
+    B4 --> B5["✅ Eval gate\ntests + evals pass"]
 
     style B1 fill:#3498db,color:#fff,stroke:none
     style B2 fill:#3498db,color:#fff,stroke:none
@@ -309,75 +347,26 @@ flowchart LR
   <p style="text-align:center;opacity:.7;font-size:1.1rem;">~6 minutes · event to governed action</p>
 </div>
 
-<!-- 9: Day 2 — local to production -->
-<div class="slide" data-notes="The key platform advantage: what runs on your laptop runs in production. Same sam config apply, same queues, same YAML. --target desktop for local, --target URL with SAM_PLATFORM_TOKEN for cloud. Solace Cloud gives you multi-region HA via Event Mesh. RBAC and token budgets scale with the platform. Environment promotion: sam config apply --target prod. sam eval run as CI gate with --threshold. Almost zero ops — Solace manages broker infrastructure, STR runs tools, platform scales agents. LangGraph gives you a framework. Solace gives you the platform.">
-  <div class="accent-bar"></div>
-  <h2>Local → production</h2>
-  <div class="chart">
-    <pre class="mermaid">
-flowchart LR
-    D["🖥️ Desktop app\nlocalhost:8800"] -->|"sam config apply\n--target desktop"| CFG["📄 Same YAML\nsame queues\nsame config"]
-    CFG -->|"sam config apply\n--target prod"| K["☸️ Kubernetes\nAgent Mesh"]
-    K --> HA["🌍 Multi-region HA\nSolace Cloud"]
-    K --> GOV["🛡️ RBAC\ntoken budgets\naudit"]
-
-    style D fill:#3498db,color:#fff,stroke:none
-    style CFG fill:#555,color:#fff,stroke:none
-    style K fill:#00c895,color:#fff,stroke:none
-    style HA fill:#00c895,color:#fff,stroke:none
-    style GOV fill:#00c895,color:#fff,stroke:none
-    </pre>
-  </div>
-</div>
-
-<!-- 10: Democratize -->
-<div class="slide" data-notes="Before: you needed deep expertise in event-driven architecture AND AI agent frameworks AND DevOps. Now: describe your problem, the skill encodes the domain knowledge, the harness builds it. 21 files, copy to any project. 13 reference files covering every Agent Mesh pattern. Constitution with rules from real build failures — things like output_schema_override goes on workflow nodes not agents. Human gates at every critical transition. If the harness gets stuck, it escalates with options. Anyone with the skill can build governed, event-driven AI agents without being specialists in all three layers.">
-  <div class="accent-bar"></div>
-  <h2>Democratizing the expertise</h2>
-  <div class="vs">
-    <div class="vs-side vs-left">
-      <p style="opacity:.5;font-size:.85rem;">BEFORE</p>
-      <div class="vs-big" style="color:var(--red);">Months</div>
-      <p style="opacity:.6;margin-top:10px;">Event architecture<br>+ AI frameworks<br>+ DevOps</p>
-    </div>
-    <div class="vs-mid">→</div>
-    <div class="vs-side vs-right">
-      <p style="opacity:.5;font-size:.85rem;">AFTER</p>
-      <div class="vs-big" style="color:var(--green);">Hours</div>
-      <p style="opacity:.6;margin-top:10px;">Describe problem<br>+ Skill + Harness<br>+ Review at gates</p>
-    </div>
-  </div>
-  <div style="display:flex;justify-content:center;min-height:250px;align-items:center;margin-top:20px;">
-    <pre class="mermaid">
-flowchart LR
-    A["📁 21 files\ncopy & go"] --> B["📚 13 references\nevery pattern"]
-    B --> C["📜 Constitution\nreal build rules"]
-    C --> D["🔒 5 human gates\nreview & approve"]
-    D --> E["⚙️ Config templates\ninstant scaffold"]
-
-    style A fill:#555,color:#fff,stroke:none
-    style B fill:#555,color:#fff,stroke:none
-    style C fill:#555,color:#fff,stroke:none
-    style D fill:#555,color:#fff,stroke:none
-    style E fill:#555,color:#fff,stroke:none
-    </pre>
-  </div>
-</div>
-
 <!-- 11: Takeaways -->
 <div class="slide" data-notes="Five things to remember. Speed: hours not weeks, harness drives 90%. Control: 38 criteria, eval gates, regression blocked before production. Resilience: HITL, partitioned queues, DMQ, retry, audit — enterprise-grade from day 1. Production: same config, zero re-architecture, multi-region HA. Democratized: the skill encodes the expertise, any team can build. Repository is open — run the demo, copy the skill, give feedback. 14 DX friction points documented with workarounds.">
   <div class="accent-bar"></div>
   <h2>Takeaways</h2>
-  <div class="cards cards-5" style="margin-top:16px;">
-    <div class="card"><div class="card-icon">⚡</div><h3>Speed</h3><p>Hours,<br>not weeks</p></div>
-    <div class="card"><div class="card-icon">🎯</div><h3>Control</h3><p>38 criteria,<br>eval gates</p></div>
-    <div class="card"><div class="card-icon">🛡️</div><h3>Resilience</h3><p>Governed<br>from day 1</p></div>
-    <div class="card"><div class="card-icon">🚀</div><h3>Production</h3><p>Zero re-<br>architecture</p></div>
-    <div class="card"><div class="card-icon">🌍</div><h3>Democratized</h3><p>Skill encodes<br>expertise</p></div>
+  <div style="display:grid;grid-template-columns:40px 1fr;gap:8px 16px;margin-top:16px;font-size:1.05rem;">
+    <div style="color:var(--red);font-size:1.3rem;text-align:center;">🚛</div>
+    <div><strong>The problem is real</strong><span style="opacity:.6;"> — late trucks, empty shelves, manual response hours too late</span></div>
+    <div style="color:var(--blue);font-size:1.3rem;text-align:center;">📡</div>
+    <div><strong>Event-driven + AI agents</strong><span style="opacity:.6;"> — react in real time, reason over data, humans approve</span></div>
+    <div style="color:var(--purple);font-size:1.3rem;text-align:center;">📋</div>
+    <div><strong>Spec-driven development</strong><span style="opacity:.6;"> — harness drives 90%, human gates at every transition</span></div>
+    <div style="color:var(--orange);font-size:1.3rem;text-align:center;">🧪</div>
+    <div><strong>Controlled outcomes</strong><span style="opacity:.6;"> — deterministic tests + evals, offline and online, CI-ready</span></div>
+    <div style="color:var(--green);font-size:1.3rem;text-align:center;">🚀</div>
+    <div><strong>Solace platform</strong><span style="opacity:.6;"> — Event Portal + Agent Mesh + Broker, governed, production-ready</span></div>
   </div>
-  <div style="text-align:center;margin-top:36px;">
+  <div style="text-align:center;margin-top:30px;">
     <p class="green" style="font-size:1.3rem;font-weight:600;">github.com/aklikic/freshco-agent-demo</p>
-    <p style="opacity:.4;margin-top:10px;font-size:.95rem;">Run the demo · Copy the skill · Give feedback</p>
+    <p style="opacity:.4;margin-top:8px;font-size:.95rem;">Run the demo · Copy the skill · Give feedback</p>
+    <p style="opacity:.3;margin-top:4px;font-size:.8rem;">Prototype — requires additional testing and hardening for production use</p>
   </div>
 </div>
 
