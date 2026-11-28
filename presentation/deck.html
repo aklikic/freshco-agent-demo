@@ -127,36 +127,64 @@ flowchart LR
   </div>
 </div>
 
-<!-- 3: Architecture -->
-<div class="slide" data-notes="MQTT in from the truck simulator. Topic fan-out to 3 queues: operations (triggers agents), analytics, audit — same event, different consumers. The workflow is a deterministic DAG, not open-ended LLM orchestration. Each agent has one job. Partitioned queue ensures ordering per store. WMS consumer is idempotent with deduplication on transferId. DMQ catches poison messages.">
+<!-- 3: How we build it — SDD -->
+<div class="slide" data-notes="Spec-driven development: the AI harness drives the entire lifecycle, not just code generation. You describe the use case. The harness generates spec, plan, tasks, builds infrastructure and agents, runs tests and evals. Each transition has a human gate — the orange locks — where you review and approve. If the harness gets stuck, it escalates with options. The human decides what to defer, not the harness.">
   <div class="accent-bar"></div>
-  <h2>Event-driven + agentic</h2>
-  <div style="display:flex;gap:40px;margin-bottom:8px;">
-    <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:start;">
-      <div>
-        <h3 style="color:var(--red);font-size:1rem;margin-bottom:10px;">Traditional solution</h3>
-      </div>
-      <div></div>
-      <div>
-        <h3 style="color:var(--green);font-size:1rem;margin-bottom:10px;">Our approach: event-driven + AI</h3>
-      </div>
-      <div style="font-size:.85rem;opacity:.6;padding:6px 0;">Batch detects hours late</div>
-      <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
-      <div style="font-size:.85rem;opacity:.85;padding:6px 0;">React in real time, not batch</div>
-      <div style="font-size:.85rem;opacity:.6;padding:6px 0;">Hardcoded rules, every edge case = more code</div>
-      <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
-      <div style="font-size:.85rem;opacity:.85;padding:6px 0;">AI agents reason over live data with context</div>
-      <div style="font-size:.85rem;opacity:.6;padding:6px 0;">No governance, no audit trail</div>
-      <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
-      <div style="font-size:.85rem;opacity:.85;padding:6px 0;">Governed: HITL + eval, every decision traced</div>
-      <div style="font-size:.85rem;opacity:.6;padding:6px 0;">Tight coupling, no fan-out</div>
-      <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
-      <div style="font-size:.85rem;opacity:.85;padding:6px 0;">Fan-out: 1 event → multiple consumers</div>
-      <div style="font-size:.85rem;opacity:.6;padding:6px 0;">Point-to-point breaks at scale</div>
-      <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
-      <div style="font-size:.85rem;opacity:.85;padding:6px 0;">Scale by design — decoupled in space and time</div>
-    </div>
+  <h2>How we build it — spec-driven development</h2>
+  <p style="font-size:1.1rem;opacity:.7;margin-bottom:12px;">An AI harness drives the full lifecycle — you describe the problem, review at every gate.</p>
+  <div class="chart">
+    <pre class="mermaid">
+flowchart LR
+    S["💬 Describe\nuse case"] --> SP["📋 Spec\nevents · agents\ncriteria"]
+    SP --> G1{"🔒"}
+    G1 --> PL["📐 Plan\narchitecture\ndecisions"]
+    PL --> G2{"🔒"}
+    G2 --> TK["📝 Tasks\nordered\nexit criteria"]
+    TK --> G3{"🔒"}
+    G3 --> BD["🔧 Build\ninfra · agents\nworkflow"]
+    BD --> G4{"🔒"}
+    G4 --> EV["✅ Eval\ntests + evals\npass"]
+    EV --> G5{"🔒"}
+
+    style S fill:#3498db,color:#fff,stroke:none
+    style EV fill:#00c895,color:#fff,stroke:none
+    style G1 fill:#ff6b35,color:#fff,stroke:none
+    style G2 fill:#ff6b35,color:#fff,stroke:none
+    style G3 fill:#ff6b35,color:#fff,stroke:none
+    style G4 fill:#ff6b35,color:#fff,stroke:none
+    style G5 fill:#ff6b35,color:#fff,stroke:none
+    </pre>
   </div>
+  <p style="text-align:center;opacity:.5;font-size:.9rem;">🔒 = human gate — harness stops, you review and approve</p>
+</div>
+
+<!-- 4: Traditional vs spec-driven -->
+<div class="slide" data-notes="Each row maps a traditional pain point to what the harness does instead. The harness generates, provisions, tests, and the CI/CD pipeline deploys. You review at gates. ~90% harness-driven.">
+  <div class="accent-bar"></div>
+  <h2>Traditional vs spec-driven</h2>
+  <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:start;">
+    <div><h3 style="color:var(--red);font-size:1rem;margin-bottom:8px;">Traditional</h3></div>
+    <div></div>
+    <div><h3 style="color:var(--green);font-size:1rem;margin-bottom:8px;">Spec-driven development</h3></div>
+    <div style="font-size:.9rem;opacity:.6;padding:6px 0;">Weeks of architecture docs and meetings</div>
+    <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
+    <div style="font-size:.9rem;opacity:.85;padding:6px 0;">You describe the use case — <strong style="color:var(--green);">harness generates</strong> spec in minutes</div>
+    <div style="font-size:.9rem;opacity:.6;padding:6px 0;">Manual coding, guessing, trial-and-error</div>
+    <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
+    <div style="font-size:.9rem;opacity:.85;padding:6px 0;"><strong style="color:var(--green);">Harness provisions</strong> local infra, generates agents and workflows from domain knowledge</div>
+    <div style="font-size:.9rem;opacity:.6;padding:6px 0;">Manual QA, hope it works</div>
+    <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
+    <div style="font-size:.9rem;opacity:.85;padding:6px 0;"><strong style="color:var(--green);">Harness runs</strong> deterministic tests + evals to validate exit conditions</div>
+    <div style="font-size:.9rem;opacity:.6;padding:6px 0;">Separate infra team, re-architecture for prod</div>
+    <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
+    <div style="font-size:.9rem;opacity:.85;padding:6px 0;"><strong style="color:var(--green);">CI/CD pipeline</strong> — tested locally, validated in CI, deployed to production on Solace Cloud</div>
+  </div>
+</div>
+
+<!-- 5: Architecture -->
+<div class="slide" data-notes="Now that the audience knows the use case and the process, show the architecture. MQTT in from the truck simulator. Topic fan-out to 3 queues: operations (triggers agents), analytics, audit — same event, different consumers. The workflow is a deterministic DAG. Each agent has one job. Partitioned queue ensures ordering per store. WMS consumer is idempotent with deduplication on transferId. DMQ catches poison messages.">
+  <div class="accent-bar"></div>
+  <h2>The architecture</h2>
   <div class="chart">
     <pre class="mermaid">
 flowchart LR
@@ -186,60 +214,6 @@ flowchart LR
     style SW fill:#9b59b6,color:#fff,stroke:none
     style FAN fill:#9b59b6,color:#fff,stroke:none
     </pre>
-  </div>
-</div>
-
-<!-- 4: Introduce SDD -->
-<div class="slide" data-notes="Spec-driven development: the AI harness drives the entire lifecycle, not just code generation. You describe the use case. The harness generates spec, plan, tasks, builds infrastructure and agents, runs tests and evals. Each transition has a human gate — the orange locks — where you review and approve. If the harness gets stuck, it escalates with options. The human decides what to defer, not the harness.">
-  <div class="accent-bar"></div>
-  <h2>Spec-driven development</h2>
-  <p style="font-size:1.1rem;opacity:.7;margin-bottom:12px;">An AI harness drives the full lifecycle — you describe the problem, review at every gate.</p>
-  <div class="chart">
-    <pre class="mermaid">
-flowchart LR
-    S["💬 Describe\nuse case"] --> SP["📋 Spec\nevents · agents\ncriteria"]
-    SP --> G1{"🔒"}
-    G1 --> PL["📐 Plan\narchitecture\ndecisions"]
-    PL --> G2{"🔒"}
-    G2 --> TK["📝 Tasks\nordered\nexit criteria"]
-    TK --> G3{"🔒"}
-    G3 --> BD["🔧 Build\ninfra · agents\nworkflow"]
-    BD --> G4{"🔒"}
-    G4 --> EV["✅ Eval\ntests + evals\npass"]
-    EV --> G5{"🔒"}
-
-    style S fill:#3498db,color:#fff,stroke:none
-    style EV fill:#00c895,color:#fff,stroke:none
-    style G1 fill:#ff6b35,color:#fff,stroke:none
-    style G2 fill:#ff6b35,color:#fff,stroke:none
-    style G3 fill:#ff6b35,color:#fff,stroke:none
-    style G4 fill:#ff6b35,color:#fff,stroke:none
-    style G5 fill:#ff6b35,color:#fff,stroke:none
-    </pre>
-  </div>
-  <p style="text-align:center;opacity:.5;font-size:.9rem;">🔒 = human gate — harness stops, you review and approve</p>
-</div>
-
-<!-- 5: Old vs New -->
-<div class="slide" data-notes="Now the comparison makes sense. The audience knows the SDD flow — they can see how each old-way pain point maps to a harness-driven step. The harness generates, builds, runs tests, deploys. You review at gates. ~90% harness-driven.">
-  <div class="accent-bar"></div>
-  <h2>Traditional vs spec-driven</h2>
-  <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:start;">
-    <div><h3 style="color:var(--red);font-size:1rem;margin-bottom:8px;">Traditional</h3></div>
-    <div></div>
-    <div><h3 style="color:var(--green);font-size:1rem;margin-bottom:8px;">New way: spec-driven development</h3></div>
-    <div style="font-size:.9rem;opacity:.6;padding:6px 0;">Weeks of architecture docs and meetings</div>
-    <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
-    <div style="font-size:.9rem;opacity:.85;padding:6px 0;">You describe the use case — <strong style="color:var(--green);">harness generates</strong> spec in minutes</div>
-    <div style="font-size:.9rem;opacity:.6;padding:6px 0;">Manual coding, guessing, trial-and-error</div>
-    <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
-    <div style="font-size:.9rem;opacity:.85;padding:6px 0;"><strong style="color:var(--green);">Harness provisions</strong> local infra, generates agents and workflows from domain knowledge</div>
-    <div style="font-size:.9rem;opacity:.6;padding:6px 0;">Manual QA, hope it works</div>
-    <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
-    <div style="font-size:.9rem;opacity:.85;padding:6px 0;"><strong style="color:var(--green);">Harness runs</strong> deterministic tests + evals to validate exit conditions</div>
-    <div style="font-size:.9rem;opacity:.6;padding:6px 0;">Separate infra team, re-architecture for prod</div>
-    <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
-    <div style="font-size:.9rem;opacity:.85;padding:6px 0;"><strong style="color:var(--green);">CI/CD pipeline</strong> — tested locally, validated in CI, deployed to production on Solace Cloud</div>
   </div>
 </div>
 
@@ -361,7 +335,9 @@ flowchart LR
     <div style="color:var(--orange);font-size:1.3rem;text-align:center;">🧪</div>
     <div><strong>Controlled outcomes</strong><span style="opacity:.6;"> — deterministic tests + evals, offline and online, CI-ready</span></div>
     <div style="color:var(--green);font-size:1.3rem;text-align:center;">🚀</div>
-    <div><strong>Solace platform</strong><span style="opacity:.6;"> — Event Portal + Agent Mesh + Broker, governed, production-ready</span></div>
+    <div><strong>Production-ready to scale</strong><span style="opacity:.6;"> — from local to multi-region HA on Solace Cloud</span></div>
+    <div style="color:var(--orange);font-size:1.3rem;text-align:center;">🛡️</div>
+    <div><strong>Governance built in</strong><span style="opacity:.6;"> — HITL, audit trail, RBAC, eval gates across all layers</span></div>
   </div>
   <div style="text-align:center;margin-top:30px;">
     <p class="green" style="font-size:1.3rem;font-weight:600;">github.com/aklikic/freshco-agent-demo</p>
