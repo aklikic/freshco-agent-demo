@@ -4,6 +4,10 @@
 > the harness builds it — with human gates at every critical transition.
 >
 > For the methodology behind this process, see [sdd-methodology.md](sdd-methodology.md).
+>
+> **Prototype:** The skill and generated artifacts are a starting point, not production-ready
+> output. All generated code, configs, and workflows require additional testing, error
+> handling, and security review before production use.
 
 ## Getting started
 

@@ -78,4 +78,9 @@ harness-agnostic, but the SDD workflow and project detection logic are Claude Co
 
 ---
 
+**Prototype disclaimer:** This is a proof-of-concept demo, not production software.
+The agents, tools, workflows, and skill have not been hardened or security-tested.
+Use as a reference and starting point — additional testing, error handling, and
+security review are required before any production use.
+
 All company names in the scenario are fictional.

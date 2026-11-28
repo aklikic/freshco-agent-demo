@@ -38,7 +38,7 @@
   /* Mermaid container */
   .chart { display:flex; justify-content:center; align-items:center; flex:1; min-height:0; }
   .chart .mermaid { width:100%; }
-  .chart svg { max-height:65vh; width:auto; margin:0 auto; display:block; }
+  .chart svg { max-height:70vh; width:auto; margin:0 auto; display:block; }
 
   /* Big numbers */
   .nums { display:flex; justify-content:center; gap:60px; margin:24px 0; }
@@ -120,25 +120,25 @@ flowchart LR
   <h2>Event-driven architecture</h2>
   <div class="chart">
     <pre class="mermaid">
-flowchart TD
-    SIM["🚛 Truck Simulator\nMQTT"] -->|"ShipmentDelayed"| FAN{"Topic fan-out"}
-    FAN --> Q1["q.storeops.delays"]
-    FAN -.-> Q2["q.analytics.delays"]
+flowchart LR
+    SIM["🚛 Truck Simulator\nMQTT"] -->|"ShipmentDelayed"| FAN{"Topic\nfan-out"}
+    FAN --> Q1["q.storeops\n.delays"]
+    FAN -.-> Q2["q.analytics\n.delays"]
     FAN -.-> Q3["q.audit.all"]
 
-    Q1 -->|"entrypoint"| IA["ImpactAgent\ninventory + sales → at-risk SKUs"]
-    IA -->|"severity"| SW{"Switch\nlow / medium / high"}
+    Q1 -->|"entrypoint"| IA["ImpactAgent\nat-risk SKUs"]
+    IA --> SW{"Severity?"}
 
     SW -->|low| LOG["Log only"]
-    SW -->|medium| RA_M["ReplenishmentAgent\nauto-approve"]
-    SW -->|high| RA_H["ReplenishmentAgent"]
-    RA_H --> AA["ApprovalAgent\n👤 HITL · store mgr ≤ €500"]
+    SW -->|medium| RA_M["Replenishment\nauto-approve"]
+    SW -->|high| RA_H["Replenishment"]
+    RA_H --> AA["ApprovalAgent\n👤 HITL"]
 
-    RA_M --> PUB["TransferRequested"]
+    RA_M --> PUB["Transfer\nRequested"]
     AA -->|"approved"| PUB
 
-    PUB --> Q4["q.wms.transfers\npartitioned · DMQ · TTL"]
-    Q4 --> WMS["WMS Consumer\nidempotent · dedupe"]
+    PUB --> Q4["q.wms.transfers\npartitioned · DMQ"]
+    Q4 --> WMS["WMS Consumer\nidempotent"]
 
     style SIM fill:#3498db,color:#fff,stroke:none
     style AA fill:#ff6b35,color:#fff,stroke:none
@@ -186,30 +186,15 @@ flowchart LR
   <h2>~90% harness-driven</h2>
   <div class="chart">
     <pre class="mermaid">
-flowchart TD
-    subgraph EP["Event Design"]
-        EP1["Event Portal MCP\ndomains · events · schemas"]
-    end
-    subgraph BR["Infrastructure"]
-        BR1["Broker MCP — 60 tools\nqueues · subscriptions · fan-out"]
-    end
-    subgraph AM["Agents"]
-        AM1["sam config apply\nagents · workflow · toolsets · entrypoint"]
-    end
-    subgraph EV["Quality Gate"]
-        EV1["sam eval run\n5/5 pass · regression blocking · CI-ready"]
-    end
+flowchart LR
+    EP["Event Portal MCP\n📋 domains · events · schemas"] --> BR["Broker MCP — 60 tools\n📦 queues · subscriptions · fan-out"]
+    BR --> AM["sam config apply\n🤖 agents · workflow · toolsets"]
+    AM --> EV["sam eval run\n✅ 5/5 pass · CI-ready"]
 
-    EP --> BR --> AM --> EV
-
-    style EP fill:rgba(0,200,149,0.15),stroke:#00c895,color:#fff
-    style BR fill:rgba(52,152,219,0.15),stroke:#3498db,color:#fff
-    style AM fill:rgba(155,89,182,0.15),stroke:#9b59b6,color:#fff
-    style EV fill:rgba(0,200,149,0.15),stroke:#00c895,color:#fff
-    style EP1 fill:none,stroke:none,color:#fff
-    style BR1 fill:none,stroke:none,color:#fff
-    style AM1 fill:none,stroke:none,color:#fff
-    style EV1 fill:none,stroke:none,color:#fff
+    style EP fill:#00c895,color:#fff,stroke:none
+    style BR fill:#3498db,color:#fff,stroke:none
+    style AM fill:#9b59b6,color:#fff,stroke:none
+    style EV fill:#00c895,color:#fff,stroke:none
     </pre>
   </div>
   <p style="text-align:center;opacity:.4;font-size:.9rem;">You: describe the use case · review at gates · Solace Cloud account (once)</p>
@@ -219,12 +204,12 @@ flowchart TD
 <div class="slide" data-notes="38 success criteria across 5 categories — functional, agent-level, integration, governance, eval. Every criterion maps to a concrete test. The eval dataset covers all 3 severity paths. sam eval run exits non-zero below threshold, designed for CI pipelines. Break a prompt, eval fails, blocked. Fix it, passes, safe to deploy. This is not 'hope the LLM works.' This is spec-driven verification.">
   <div class="accent-bar"></div>
   <h2>Controlling outcomes</h2>
-  <div class="nums">
+  <div class="nums" style="margin-bottom:20px;">
     <div class="num"><div class="num-val">38</div><div class="num-label">success criteria</div></div>
     <div class="num"><div class="num-val">5/5</div><div class="num-label">eval pass rate</div></div>
     <div class="num"><div class="num-val" style="color:var(--orange);">0</div><div class="num-label">regressions deployed</div></div>
   </div>
-  <div class="chart" style="flex:0;">
+  <div style="display:flex;justify-content:center;min-height:280px;align-items:center;">
     <pre class="mermaid">
 flowchart LR
     A["Spec\ncriteria"] --> B["Eval\ndataset"] --> C["sam eval run\n--threshold"]
@@ -255,8 +240,8 @@ flowchart LR
 </div>
 
 <!-- 8: Live demo -->
-<div class="slide" style="background:linear-gradient(135deg,#00a67d,#007d5e);" data-notes="6 minutes total. Beat 1: fire the simulator, show the event arriving in 3 queues via Broker MCP list-queues. Beat 2: watch Activities in the desktop app — uncheck 'Show my sessions only' to see entrypoint-triggered tasks. Agents assess, propose. Beat 3: approval card appears in the desktop app. Click approve → TransferRequested. Or deny → no WMS action. Beat 4: sam eval run, show 5/5 pass. Break a prompt intentionally, show it fails. Fix it, show it passes. Regression blocked. Have fallback branches ready (git checkout step-N).">
-  <div class="accent-bar" style="background:white;"></div>
+<div class="slide" data-notes="6 minutes total. Beat 1: fire the simulator, show the event arriving in 3 queues via Broker MCP list-queues. Beat 2: watch Activities in the desktop app — uncheck 'Show my sessions only' to see entrypoint-triggered tasks. Agents assess, propose. Beat 3: approval card appears in the desktop app. Click approve → TransferRequested. Or deny → no WMS action. Beat 4: sam eval run, show 5/5 pass. Break a prompt intentionally, show it fails. Fix it, show it passes. Regression blocked. Have fallback branches ready (git checkout step-N).">
+  <div class="accent-bar"></div>
   <h2>Live demo</h2>
   <div class="chart">
     <pre class="mermaid">
@@ -283,25 +268,16 @@ flowchart LR
   <div class="chart">
     <pre class="mermaid">
 flowchart LR
-    subgraph DEV["Development"]
-        D1["Desktop app\nlocalhost:8800"]
-        D2["sam config apply\n--target desktop"]
-    end
-    subgraph PROD["Production — same config"]
-        P1["Kubernetes\nAgent Mesh"]
-        P2["Solace Cloud\nmulti-region HA"]
-        P3["RBAC\ntoken budgets\naudit"]
-    end
+    D["🖥️ Desktop app\nlocalhost:8800"] -->|"sam config apply\n--target desktop"| CFG["📄 Same YAML\nsame queues\nsame config"]
+    CFG -->|"sam config apply\n--target prod"| K["☸️ Kubernetes\nAgent Mesh"]
+    K --> HA["🌍 Multi-region HA\nSolace Cloud"]
+    K --> GOV["🛡️ RBAC\ntoken budgets\naudit"]
 
-    DEV -->|"same YAML\nsame queues"| PROD
-
-    style DEV fill:rgba(52,152,219,0.15),stroke:#3498db,color:#fff
-    style PROD fill:rgba(0,200,149,0.15),stroke:#00c895,color:#fff
-    style D1 fill:none,stroke:none,color:#fff
-    style D2 fill:none,stroke:none,color:#fff
-    style P1 fill:none,stroke:none,color:#fff
-    style P2 fill:none,stroke:none,color:#fff
-    style P3 fill:none,stroke:none,color:#fff
+    style D fill:#3498db,color:#fff,stroke:none
+    style CFG fill:#555,color:#fff,stroke:none
+    style K fill:#00c895,color:#fff,stroke:none
+    style HA fill:#00c895,color:#fff,stroke:none
+    style GOV fill:#00c895,color:#fff,stroke:none
     </pre>
   </div>
 </div>
@@ -323,7 +299,7 @@ flowchart LR
       <p style="opacity:.6;margin-top:10px;">Describe problem<br>+ Skill + Harness<br>+ Review at gates</p>
     </div>
   </div>
-  <div class="chart" style="flex:0;">
+  <div style="display:flex;justify-content:center;min-height:250px;align-items:center;margin-top:20px;">
     <pre class="mermaid">
 flowchart LR
     A["📁 21 files\ncopy & go"] --> B["📚 13 references\nevery pattern"]
@@ -387,10 +363,10 @@ flowchart LR
       secondaryColor: '#3498db',
       tertiaryColor: '#9b59b6',
       fontFamily: '-apple-system,BlinkMacSystemFont,Segoe UI,Inter,Roboto,sans-serif',
-      fontSize: '14px',
+      fontSize: '20px',
       nodeTextColor: '#fff',
     },
-    flowchart: { curve: 'basis', padding: 12, htmlLabels: true },
+    flowchart: { curve: 'basis', padding: 20, htmlLabels: true, nodeSpacing: 30, rankSpacing: 50 },
   });
 
   let current = 0;
