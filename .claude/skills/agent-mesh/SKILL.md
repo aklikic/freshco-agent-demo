@@ -110,6 +110,7 @@ Ask the user to provide (or answer questions about) the following **spec inputs*
 | **Data sources** | Where does the decision data live? (DB, API, static rules) | Determines tool implementation (real vs stubbed) |
 | **Severity / routing** | Are there different paths based on severity or type? | Defines workflow switch nodes |
 | **Resilience** | What happens on failure? Retry? Dead-letter? Timeout? | Defines queue config and error handling |
+| **Governance** | What governance do you need? Options: HITL approval, audit trail, RBAC, token budgets, eval gates. Not all are required — pick what fits. | Only include what the use case needs |
 
 The user can provide this as a paragraph, a list, or answer iteratively. If information is
 missing, ask clarifying questions before generating the spec. Don't assume — ask.
