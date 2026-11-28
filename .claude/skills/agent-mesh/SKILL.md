@@ -65,8 +65,8 @@ Before answering, check what exists to determine where to resume:
 6. **Has `mesh/experiments/`?** → Eval phase. Read `references/evals.md`.
 
 **Resuming mid-phase:** If `sdd/tasks.md` has a traceability matrix, read it to find
-where work stopped. Look for tasks marked `done` vs unmarked. Also check git log for
-recent commits to understand what was last completed. Present your assessment to the
+where work stopped. Look for tasks marked `done` vs unmarked. If git is available, check
+git log for recent commits to understand what was last completed. Present your assessment to the
 user: "It looks like Phase 4 is in progress — tasks T1-T3 are done, T4 is next. Continue?"
 
 ## New project → Drive the SDD flow

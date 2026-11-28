@@ -7,8 +7,8 @@
 services:
   solace:
     image: solace/solace-pubsub-standard:latest
-    container_name: freshco-solace
-    hostname: freshco-solace
+    container_name: solace-broker
+    hostname: solace-broker
     ports:
       - "8080:8080"   # SEMP management
       - "55555:55555" # SMF

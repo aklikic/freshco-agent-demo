@@ -141,12 +141,15 @@ The human picks the path. Do not loop on a failing approach — escalate early.
 - Color Solace components distinctly from external dependencies
 - Add numbering on flow lines to show sequence
 
-## Git checkpoint rules
+## Git checkpoint rules (if git is enabled)
 
-After each gate approval, create a git checkpoint:
+**Ask the user during setup:** "Are you using git? Do you want branch checkpoints per phase?"
+
+If yes, after each gate approval:
 ```bash
 git add -A && git commit -m "Phase N: [description]"
 git push && git branch step-N-name
 ```
 
 This enables demo fallbacks: if a live step goes sideways, `git checkout step-N-name`.
+If the user is not using git, skip all git operations.

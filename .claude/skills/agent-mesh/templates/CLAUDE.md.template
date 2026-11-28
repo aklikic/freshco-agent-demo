@@ -22,7 +22,7 @@
   Use the `solace-agent-mesh-development` skill for grounding.
 - **Follow the constitution** (`.claude/skills/agent-mesh/references/constitution.md`) for all Agent Mesh patterns.
 - **Broker changes via MCP: propose first, wait for approval, then apply.**
-- **Use git checkpoints:** one branch per phase for demo fallbacks.
+- **Git (if used):** checkpoints per phase for demo fallbacks and rollbacks.
 - Keep secrets in `.env` (gitignored). Never commit API tokens.
 - All data is synthetic. Keep datasets small and readable.
 

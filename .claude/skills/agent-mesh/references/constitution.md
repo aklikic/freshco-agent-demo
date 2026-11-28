@@ -159,7 +159,7 @@ cli = tool_cli(my_tool)
 
 ### Token management
 - **Never ask users to paste tokens into chat** — always instruct them to add tokens directly to `.env`
-- `.env` is the single source of truth for all credentials (gitignored, never committed)
+- `.env` is the single source of truth for all credentials (if using git, add to .gitignore; never commit)
 - Tokens have org-level session exclusivity — concurrent clients using different tokens can conflict
 - Use separate tokens: `SOLACE_EP_TOKEN` (EP MCP) + `SOLACE_CLOUD_TOKEN` (REST API)
 - Use a wrapper script (`scripts/ep-mcp.sh`) that sources `.env` as single token source

@@ -50,16 +50,10 @@ Derived from spec Event Storming — each consumer that needs the event gets a q
   "Stale proposals discarded" → TTL on queue
   "Transient errors retried" → retry_strategy with backoff + on_exit handler}}
 
-## Developer experience: Harness vs Console
-
-| Phase | Harness (Claude Code) | Console (verify) | Manual/Gap |
-|-------|----------------------|-------------------|------------|
-{{FOR EACH phase: what the harness does vs what needs console/manual}}
-
-## Gaps identified (feedback for Solace)
-
-{{Numbered list: each gap with severity, evidence, workaround}}
-
 ## Open questions
 
-{{Track questions discovered during build, mark answered/unanswered}}
+> Only add questions that come from the user or from real blockers during planning.
+> Do NOT invent speculative questions. Leave this section empty if there are none.
+
+{{IF the user raised questions or the plan has genuine unknowns, list them here.
+Otherwise leave empty — no questions is fine.}}

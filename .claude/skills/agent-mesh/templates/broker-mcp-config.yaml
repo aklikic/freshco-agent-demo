@@ -9,7 +9,7 @@ mcp_client_auth:
 enable_write_tools: true
 
 brokers:
-  freshco-demo:
+  my-broker:
     url: "${SOLACE_SEMP_URL}"
     auth:
       mode: basic
