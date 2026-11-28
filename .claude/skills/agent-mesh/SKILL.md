@@ -137,11 +137,29 @@ Any events, agents, or criteria to add/change?" Do NOT proceed to the plan witho
 ### Phase 2: Plan
 Generate `sdd/plan.md` by **systematically deriving from the spec**. The plan is **Solace-specific** — how to build it.
 
+**First, ask the user:** "Is this a self-contained prototype/demo or a production system?"
+This drives key decisions:
+
+| | Prototype / Demo | Production |
+|---|-----------------|------------|
+| **Data** | Stubbed only | Real DB/API + stubbed for local testing |
+| **HITL** | Desktop app, CLI testing | Slack/Teams/custom entrypoint + desktop for testing |
+| **Broker** | Local Docker or cloud free tier | Cloud multi-region HA + local for testing |
+| **Error handling** | Basic retry + on_exit | Full retry + DMQ + alerting + monitoring |
+| **Evals** | Offline dataset covering demo scenarios | Offline + online, bad cases feed back |
+
+**Both need a self-contained local testing setup.** Even production builds use stubbed data
+and a local broker for development and testing. The difference is what gets deployed —
+prototype stops at local, production adds real integrations, cloud infra, and online evals.
+
+Document the choice as a design decision (D1) in the plan.
+
 **Derivation rules — walk the spec, map each element:**
 
 | Spec element | Plan output |
 |-------------|-------------|
-| Each **boundary event** | → topic name (using taxonomy convention), queue, subscription |
+| Each **boundary event** | → topic name (using taxonomy convention), queue, subscription, AsyncAPI channel |
+| **All spec events combined** | → AsyncAPI spec with channels, schemas, protocol bindings (Solace-specific) |
 | Each **fan-out consumer** in Event Storming | → additional queue with subscription to same topic |
 | Each **agent** | → agent YAML config, model assignment, toolset reference |
 | Each agent's **tools** | → toolset implementation (real vs stubbed, based on STR constraints) |
@@ -150,6 +168,15 @@ Generate `sdd/plan.md` by **systematically deriving from the spec**. The plan is
 | Each **approval rule** | → HITL config: per-toolset scoping, threshold logic in custom tool |
 | Each **resilience requirement** | → queue config (partitioned, DMQ, TTL, retry) |
 | Each **downstream system** | → consumer implementation, output queue |
+
+**AsyncAPI generation:**
+The plan should generate AsyncAPI specs from the spec's event definitions. The spec has
+simple JSON examples (human-readable); the plan adds Solace-specific detail:
+- Channels with topic taxonomy naming
+- JSON Schema from spec example payloads
+- Solace protocol bindings (MQTT, SMF)
+- Application definitions (publishers, subscribers)
+These AsyncAPI specs are pushed to Event Portal (via EP MCP) during the Build phase.
 
 **Additional plan sections:**
 - Architecture diagram (Mermaid) — derived from Event Storming + queues

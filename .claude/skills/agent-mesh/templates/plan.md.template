@@ -18,15 +18,37 @@
 ### Dn: Title
 Why this choice, alternatives considered, trade-offs.}}
 
-## Self-contained demo
+## D1: Prototype / Demo vs Production
 
-**In the repo:** all config, code, seed data, scripts, fallback branches.
-**External:** Solace Cloud broker, LLM provider, Event Portal.
-**Seed data rigged for demo scenario:** deterministic results regardless of LLM.
+{{Record the user's choice from the plan phase clarifying question.
+Prototype: stubbed data, local broker, desktop HITL, offline evals only.
+Production: real integrations + stubbed for local testing, cloud broker, Slack/Teams HITL, offline + online evals.
+Both need a self-contained local testing setup.}}
+
+## End-to-end flow
+
+{{Mermaid sequenceDiagram: simulator → broker → queues → entrypoint → agents → consumer
+Show all participants, protocols (MQTT, SMF), and async paths.}}
+
+## Fan-out pattern
+
+{{Mermaid flowchart: topic → subscriber queues (operations, analytics, audit, etc.)
+Derived from spec Event Storming — each consumer that needs the event gets a queue.}}
 
 ## Workflow DAG design
 
 {{Mermaid flowchart TD: nodes with types (agent, switch, tool), all paths}}
+
+## Resilience design
+
+| Spec requirement | Solace implementation |
+|-----------------|---------------------|
+{{MAP each non-functional requirement from spec to Solace mechanism:
+  "No messages lost" → broker persistence + queue redelivery
+  "No duplicate actions" → consumer deduplication on ID
+  "Bad messages don't block" → DMQ after N retries
+  "Stale proposals discarded" → TTL on queue
+  "Transient errors retried" → retry_strategy with backoff + on_exit handler}}
 
 ## Developer experience: Harness vs Console
 

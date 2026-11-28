@@ -66,27 +66,18 @@ Convention: `{domain}/{entity}/{verb}/{country}/{storeId}/{id}`
 | Role | Can approve up to | Scope |
 |------|-------------------|-------|
 
-## 8. End-to-end flow
+## 8. Non-functional requirements
 
-{{Mermaid sequenceDiagram showing all events, agents, queues, fan-out}}
+| Requirement | Expected behavior |
+|-------------|-------------------|
+| Consumer failure | No messages lost — redelivered after recovery |
+| Duplicate delivery | No duplicate actions — consumer handles replays |
+| Stuck messages | Bad messages don't block the queue |
+| Stale data | Expired proposals are discarded, not executed |
+| Agent failure | Transient errors are retried, persistent errors are logged |
+{{ADD more as needed for the use case}}
 
-## 9. Fan-out pattern
-
-{{Mermaid flowchart showing topic → multiple subscriber queues}}
-
-## 10. Resilience requirements
-
-| Requirement | Behavior |
-|-------------|----------|
-| Consumer crash | Messages redelivered from queue |
-| Duplicate delivery | Consumer deduplicates on ID |
-| Poison message | After N retries → DMQ |
-| Timeout | Messages expire after N minutes |
-| Agent schema failure | validation_max_retries |
-| Agent transient failure | retry_strategy with backoff |
-| Workflow failure | on_exit handler logs error |
-
-## 11. Success criteria
+## 9. Success criteria
 
 > Every criterion MUST map to a concrete test or eval. If it can't be tested, rewrite it
 > until it can. The implementation is not complete until every criterion has a passing test.
