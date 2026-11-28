@@ -115,7 +115,7 @@
     <li style="margin-bottom:8px;">⚡ Rapid delivery — AI-native, harness drives the lifecycle</li>
     <li style="margin-bottom:8px;">🎯 Controlled outcomes — human gates, success criteria validated at every stage</li>
     <li style="margin-bottom:8px;">🚀 Production-ready — zero re-architecture, scale by design</li>
-    <li style="margin-bottom:8px;">🛡️ Governance built in — HITL approval, audit trail, resilience from day 1</li>
+    <li style="margin-bottom:8px;">🛡️ Governance built in — HITL, audit trail, RBAC, token budgets, eval gates from day 1</li>
   </ul>
 </div>
 
@@ -158,27 +158,7 @@ flowchart LR
 <!-- 3: Why event-driven + agentic -->
 <div class="slide" data-notes="Why event-driven: react in real time (not batch), fan-out to multiple consumers from one event, scale by design — decoupled in space and time. Why agentic: AI reasons over live data (not hardcoded rules), governed with HITL and eval gates, every decision traced and auditable. The architecture shows both working together.">
   <div class="accent-bar"></div>
-  <h2>Use case architecture: event-driven + agentic</h2>
-  <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:start;margin-bottom:10px;">
-    <div><h3 style="color:var(--red);font-size:1rem;margin-bottom:8px;">Traditional solution</h3></div>
-    <div></div>
-    <div><h3 style="color:var(--green);font-size:1rem;margin-bottom:8px;">Event-driven + AI agents</h3></div>
-    <div style="font-size:.85rem;opacity:.6;padding:5px 0;">Batch detects hours late</div>
-    <div style="color:var(--green);text-align:center;padding:5px 0;">→</div>
-    <div style="font-size:.85rem;opacity:.85;padding:5px 0;">React in real time, not batch</div>
-    <div style="font-size:.85rem;opacity:.6;padding:5px 0;">Hardcoded rules, every edge case = more code</div>
-    <div style="color:var(--green);text-align:center;padding:5px 0;">→</div>
-    <div style="font-size:.85rem;opacity:.85;padding:5px 0;">AI agents reason over live data with context</div>
-    <div style="font-size:.85rem;opacity:.6;padding:5px 0;">No governance, no audit trail</div>
-    <div style="color:var(--green);text-align:center;padding:5px 0;">→</div>
-    <div style="font-size:.85rem;opacity:.85;padding:5px 0;">Governed: HITL + eval, every decision traced</div>
-    <div style="font-size:.85rem;opacity:.6;padding:5px 0;">Tight coupling, no fan-out</div>
-    <div style="color:var(--green);text-align:center;padding:5px 0;">→</div>
-    <div style="font-size:.85rem;opacity:.85;padding:5px 0;">Fan-out: 1 event → multiple consumers</div>
-    <div style="font-size:.85rem;opacity:.6;padding:5px 0;">Point-to-point breaks at scale</div>
-    <div style="color:var(--green);text-align:center;padding:5px 0;">→</div>
-    <div style="font-size:.85rem;opacity:.85;padding:5px 0;">Scale by design — decoupled in space and time</div>
-  </div>
+  <h2>The solution: event-driven + agentic</h2>
   <div class="chart" style="flex:0 0 auto;">
     <pre class="mermaid">
 flowchart LR
@@ -208,6 +188,20 @@ flowchart LR
     style SW fill:#9b59b6,color:#fff,stroke:none
     style FAN fill:#9b59b6,color:#fff,stroke:none
     </pre>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:start;margin-top:8px;">
+    <div><h3 style="color:var(--red);font-size:.85rem;margin-bottom:4px;">Traditional</h3></div>
+    <div></div>
+    <div><h3 style="color:var(--green);font-size:.85rem;margin-bottom:4px;">Event-driven + AI agents</h3></div>
+    <div style="font-size:.8rem;opacity:.5;padding:3px 0;">Batch detects hours late</div>
+    <div style="color:var(--green);text-align:center;padding:3px 0;font-size:.85rem;">→</div>
+    <div style="font-size:.8rem;opacity:.75;padding:3px 0;">Real time, fan-out, decoupled</div>
+    <div style="font-size:.8rem;opacity:.5;padding:3px 0;">Hardcoded rules, no reasoning</div>
+    <div style="color:var(--green);text-align:center;padding:3px 0;font-size:.85rem;">→</div>
+    <div style="font-size:.8rem;opacity:.75;padding:3px 0;">AI reasons over live data</div>
+    <div style="font-size:.8rem;opacity:.5;padding:3px 0;">No governance, no audit</div>
+    <div style="color:var(--green);text-align:center;padding:3px 0;font-size:.85rem;">→</div>
+    <div style="font-size:.8rem;opacity:.75;padding:3px 0;">HITL, eval gates, every decision traced</div>
   </div>
 </div>
 
@@ -243,9 +237,9 @@ flowchart LR
 </div>
 
 <!-- 4: Traditional vs spec-driven -->
-<div class="slide" data-notes="Each row maps a traditional pain point to what the harness does instead. The harness generates, provisions, tests, and the CI/CD pipeline deploys. You review at gates. ~90% harness-driven.">
+<div class="slide" data-notes="Each row maps a traditional pain point to what the harness does instead. The harness generates, provisions, tests, and the CI/CD pipeline deploys. You review at gates.">
   <div class="accent-bar"></div>
-  <h2>Traditional vs spec-driven</h2>
+  <h2>Why this matters</h2>
   <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:start;">
     <div><h3 style="color:var(--red);font-size:1rem;margin-bottom:8px;">Traditional</h3></div>
     <div></div>
@@ -296,7 +290,7 @@ flowchart LR
 </div>
 
 <!-- 7: What Solace brings — platform -->
-<div class="slide" data-notes="Three layers, one platform. Event Portal: design events, schemas, AsyncAPI — the AI harness uses it to design and the human reviews at the gate. Agent Mesh: build, test, eval locally — agents, workflows, HITL, evals. Solace Platform: Event Broker + Agent Mesh runtime for production — multi-region HA, RBAC, token budgets, monitoring. Governance cuts across all three: HITL approval, audit trail, schema validation, eval gates. No other platform combines event infrastructure, event design, and agentic AI with governance built in.">
+<div class="slide" data-notes="Three layers, one platform. Event Portal: design events, schemas, AsyncAPI — the AI harness uses it to design and the human reviews at the gate. Agent Mesh: build, test, eval locally — agents, workflows, HITL, evals. Solace Platform: Event Broker + Agent Mesh runtime for production — multi-region HA, RBAC, token budgets, monitoring. Governance cuts across all three: HITL approval, audit trail, schema validation, eval gates. No other platform combines event infrastructure, event design, and agentic AI with governance built in. Day 2: Solace Platform handles multi-region HA via Event Mesh, monitoring, scaling, failover — almost zero ops. What you build locally deploys to production with no re-architecture.">
   <div class="accent-bar"></div>
   <h2>SDD with Solace</h2>
   <p style="font-size:1.1rem;opacity:.7;margin-bottom:12px;">Tools and platform to cover every phase of the SDD lifecycle.</p>
@@ -304,7 +298,7 @@ flowchart LR
     <div class="card" style="border-color:var(--blue);text-align:center;">
       <div class="card-icon">📋</div>
       <h3 style="color:var(--blue);">Event Portal</h3>
-      <p style="font-size:.95rem;opacity:.85;">Event design<br><strong>Domains · events · schemas · AsyncAPI</strong></p>
+      <p style="font-size:.95rem;opacity:.85;">Event design<br><strong>Domains · events · schemas · AsyncAPI</strong><br><span style="font-size:.8rem;opacity:.6;">Multi-protocol · integrations · connectors</span></p>
     </div>
     <div class="card" style="border-color:var(--purple);text-align:center;">
       <div class="card-icon">🤖</div>
@@ -319,7 +313,7 @@ flowchart LR
   </div>
   <div style="margin-top:10px;padding:10px 20px;border-radius:8px;background:rgba(255,107,53,0.1);border:1px solid var(--orange);text-align:center;">
     <span style="font-size:.85rem;font-weight:600;color:var(--orange);">🛡️ Governance across all layers</span>
-    <span style="font-size:.8rem;opacity:.6;margin-left:12px;">HITL · RBAC · audit trail · token budgets · eval gates · schema validation</span>
+    <span style="font-size:.8rem;opacity:.6;margin-left:12px;">HITL · audit trail · RBAC · token budgets · eval gates · schema validation</span>
   </div>
   <div style="border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:16px;margin-top:10px;background:rgba(255,255,255,0.03);">
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
@@ -477,7 +471,7 @@ flowchart LR
     <div style="font-size:1.5rem;text-align:center;">🚀</div>
     <div><strong>Production-ready</strong><span style="opacity:.6;"> — what you build locally deploys to Solace Cloud. Multi-region HA, scaling, ops — zero re-architecture.</span></div>
     <div style="font-size:1.5rem;text-align:center;">🛡️</div>
-    <div><strong>Governance built in</strong><span style="opacity:.6;"> — HITL per tool, audit queue, role-based thresholds. Configured in YAML from day 1, not bolted on.</span></div>
+    <div><strong>Governance built in</strong><span style="opacity:.6;"> — HITL, audit trail, RBAC, token budgets, eval gates. Configured in YAML from day 1, not bolted on.</span></div>
   </div>
   <div style="text-align:center;margin-top:30px;">
     <p style="margin-top:14px;font-size:.85rem;color:var(--green);margin-bottom:10px;">Solace event-driven platform proven in retail</p>
@@ -648,19 +642,34 @@ Each level builds on the previous — test tools, then agents, then workflow, th
     },
     8: {
       title: '8. Eval gate',
-      content: `<div class="modal-label">Eval configuration</div>
-<div class="modal-code">sam eval run stockout-regression --url http://localhost:8800
+      content: `<div class="modal-label">Command</div>
+<div class="modal-code">sam eval run stockout-regression --url http://localhost:8800</div>
+<div class="modal-label" style="margin-top:12px;">Example: all pass ✅</div>
+<div class="modal-code" style="color:var(--green);">Case 1 [HIGH]   SHP-HIGH-001  milk+bread at risk    → severity: high     ✅ excellent
+Case 2 [HIGH]   SHP-HIGH-002  dairy+produce at risk  → severity: high     ✅ excellent
+Case 3 [HIGH]   SHP-HIGH-003  6 SKUs at risk         → severity: high     ✅ excellent
+Case 4 [MED]    SHP-MED-001   moderate delay          → severity: medium   ✅ excellent
+Case 5 [LOW]    SHP-LOW-001   short delay, non-perish → severity: low      ✅ excellent
 
-Dataset: 5 test cases covering high, medium, low severity
-Evaluator: LLM judge (factuality + quality grading)
-Experiment: targets eval-safe workflow (no HITL)</div>
-<div class="modal-text">
-<strong>Offline evals:</strong> run against all severity paths before deploy.<br>
-<strong>Online evals:</strong> monitor in production, bad cases feed back as new test cases.<br>
-Exits non-zero below threshold — designed for CI pipelines.
+Result: 5/5 pass · 100% · threshold met → safe to deploy</div>
+<div class="modal-label" style="margin-top:12px;">Example: regression caught ❌</div>
+<div class="modal-code" style="color:var(--red);">Case 1 [HIGH]   SHP-HIGH-001  milk+bread at risk    → severity: low      ❌ fail
+Case 2 [HIGH]   SHP-HIGH-002  dairy+produce at risk  → severity: low      ❌ fail
+Case 3 [HIGH]   SHP-HIGH-003  6 SKUs at risk         → severity: low      ❌ fail
+Case 4 [MED]    SHP-MED-001   moderate delay          → severity: medium   ✅ excellent
+Case 5 [LOW]    SHP-LOW-001   short delay, non-perish → severity: low      ✅ excellent
+
+Result: 2/5 pass · 40% · threshold NOT met → deployment blocked</div>
+<div class="modal-text" style="margin-top:12px;">
+<strong>What happened:</strong> prompt was changed to always return "low" severity.<br>
+High-severity cases misclassified → eval catches the regression before deploy.<br>
+Fix the prompt → re-run → 5/5 pass again.
 </div>
-<div class="modal-label" style="margin-top:12px;">Human reviews at gate</div>
-<div class="modal-text">"Eval passes. Accept?"</div>`
+<div class="modal-label" style="margin-top:12px;">Offline + online</div>
+<div class="modal-text">
+<strong>Offline:</strong> run before deploy — catches regressions in CI pipeline.<br>
+<strong>Online:</strong> monitor in production — bad cases feed back as new test cases.
+</div>`
     }
   };
 
