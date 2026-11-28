@@ -83,17 +83,30 @@
 <div class="slide active" data-notes="This talk is about a new way of working. Not 'we built a cool demo' but 'AI changes how we build AI systems — faster, safer, and accessible to more teams.' The FreshCo scenario is fictional but the pattern is universal: any event that needs fast, governed, automated response.">
   <div class="label">Solace</div>
   <h1>AI-Driven Development<br>for Event-Driven AI Agents</h1>
-  <p class="sub" style="margin-top:20px;">From idea to production-grade governed agents — in one session.</p>
+  <ul style="margin-top:24px;font-size:1.2rem;opacity:.7;list-style:none;padding:0;">
+    <li style="margin-bottom:8px;">⚡ Rapid delivery — AI-native, from an idea to production-ready system</li>
+    <li style="margin-bottom:8px;">🎯 Controlled outcomes — eval gates, success criteria, regression blocking</li>
+    <li style="margin-bottom:8px;">🚀 Production-ready to scale — from local to multi-region HA</li>
+    <li style="margin-bottom:8px;">🛡️ Governance built in — HITL approval, audit trail, resilience from day 1</li>
+  </ul>
 </div>
 
 <!-- 2: The problem — flow diagram -->
-<div class="slide" data-notes="A grocery chain loses sales when trucks are late. Today: 3 hours of phone calls. We built a system that responds in 30 seconds. Event triggers agents, agents assess impact, route by severity, human approves high-value transfers, WMS executes. All event-driven, fully governed.">
+<div class="slide" data-notes="A grocery chain loses sales when trucks are late. Today: 3 hours of phone calls. We built a system that responds in real time. Event triggers agents, agents assess impact, route by severity, human approves high-value transfers, WMS executes. All event-driven, fully governed.">
   <div class="accent-bar"></div>
-  <h2>3 hours → 30 seconds</h2>
+  <h2>FreshCo Stock-out Firefighter</h2>
+  <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:start;margin-bottom:8px;">
+    <div><h3 style="color:var(--red);font-size:1rem;margin-bottom:8px;">Challenge</h3></div>
+    <div></div>
+    <div><h3 style="color:var(--green);font-size:1rem;margin-bottom:8px;">Solution</h3></div>
+    <div style="font-size:.95rem;opacity:.6;padding:5px 0;line-height:1.6;">Late trucks<br>Someone notices hours later<br>Calls around, manually arranges a fix<br>Empty shelves, lost revenue</div>
+    <div style="color:var(--green);text-align:center;padding:5px 0;">→</div>
+    <div style="font-size:.95rem;opacity:.85;padding:5px 0;line-height:1.6;">AI agents detect the delay in real time<br>Reason over inventory and sales data to find at-risk products<br>Propose the best store-to-store transfer automatically<br>Human approves, system executes</div>
+  </div>
   <div class="chart">
     <pre class="mermaid">
 flowchart LR
-    A["🚛 Truck delayed"] -->|event| B["Detect\nin seconds"]
+    A["🚛 Truck delayed"] --> B["Detect\nin real time"]
     B --> C["Assess impact\nwhich SKUs at risk?"]
     C --> D{"Severity?"}
     D -->|low| E["Log only"]
@@ -117,28 +130,54 @@ flowchart LR
 <!-- 3: Architecture -->
 <div class="slide" data-notes="MQTT in from the truck simulator. Topic fan-out to 3 queues: operations (triggers agents), analytics, audit — same event, different consumers. The workflow is a deterministic DAG, not open-ended LLM orchestration. Each agent has one job. Partitioned queue ensures ordering per store. WMS consumer is idempotent with deduplication on transferId. DMQ catches poison messages.">
   <div class="accent-bar"></div>
-  <h2>Event-driven architecture</h2>
+  <h2>Event-driven + agentic</h2>
+  <div style="display:flex;gap:40px;margin-bottom:8px;">
+    <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:start;">
+      <div>
+        <h3 style="color:var(--red);font-size:1rem;margin-bottom:10px;">Traditional solution</h3>
+      </div>
+      <div></div>
+      <div>
+        <h3 style="color:var(--green);font-size:1rem;margin-bottom:10px;">Our approach: event-driven + AI</h3>
+      </div>
+      <div style="font-size:.85rem;opacity:.6;padding:6px 0;">Batch detects hours late</div>
+      <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
+      <div style="font-size:.85rem;opacity:.85;padding:6px 0;">React in real time, not batch</div>
+      <div style="font-size:.85rem;opacity:.6;padding:6px 0;">Hardcoded rules, every edge case = more code</div>
+      <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
+      <div style="font-size:.85rem;opacity:.85;padding:6px 0;">AI agents reason over live data with context</div>
+      <div style="font-size:.85rem;opacity:.6;padding:6px 0;">No governance, no audit trail</div>
+      <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
+      <div style="font-size:.85rem;opacity:.85;padding:6px 0;">Governed: HITL + eval, every decision traced</div>
+      <div style="font-size:.85rem;opacity:.6;padding:6px 0;">Tight coupling, no fan-out</div>
+      <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
+      <div style="font-size:.85rem;opacity:.85;padding:6px 0;">Fan-out: 1 event → multiple consumers</div>
+      <div style="font-size:.85rem;opacity:.6;padding:6px 0;">Point-to-point breaks at scale</div>
+      <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
+      <div style="font-size:.85rem;opacity:.85;padding:6px 0;">Scale by design — decoupled in space and time</div>
+    </div>
+  </div>
   <div class="chart">
     <pre class="mermaid">
 flowchart LR
     SIM["🚛 Truck Simulator\nMQTT"] -->|"ShipmentDelayed"| FAN{"Topic\nfan-out"}
-    FAN --> Q1["q.storeops\n.delays"]
-    FAN -.-> Q2["q.analytics\n.delays"]
-    FAN -.-> Q3["q.audit.all"]
+    FAN --> Q1["Store Operations\nQueue"]
+    FAN -.-> Q2["Analytics\nQueue"]
+    FAN -.-> Q3["Audit\nQueue"]
 
-    Q1 -->|"entrypoint"| IA["ImpactAgent\nat-risk SKUs"]
+    Q1 -->|"trigger"| IA["🤖 Impact Agent\nWhich SKUs will run out?"]
     IA --> SW{"Severity?"}
 
     SW -->|low| LOG["Log only"]
-    SW -->|medium| RA_M["Replenishment\nauto-approve"]
-    SW -->|high| RA_H["Replenishment"]
-    RA_H --> AA["ApprovalAgent\n👤 HITL"]
+    SW -->|medium| RA_M["🤖 Replenishment Agent\nPropose transfer\nauto-approve"]
+    SW -->|high| RA_H["🤖 Replenishment Agent\nPropose transfer"]
+    RA_H --> AA["👤 Approval Agent\nHuman approves\nstore mgr ≤ €500"]
 
     RA_M --> PUB["Transfer\nRequested"]
     AA -->|"approved"| PUB
 
-    PUB --> Q4["q.wms.transfers\npartitioned · DMQ"]
-    Q4 --> WMS["WMS Consumer\nidempotent"]
+    PUB --> Q4["WMS Transfers\npartitioned · DMQ"]
+    Q4 --> WMS["WMS Consumer"]
 
     style SIM fill:#3498db,color:#fff,stroke:none
     style AA fill:#ff6b35,color:#fff,stroke:none
@@ -150,10 +189,11 @@ flowchart LR
   </div>
 </div>
 
-<!-- 4: SDD flow -->
-<div class="slide" data-notes="The harness drives ~90% of the work. Each transition has a human gate — the orange locks — where you review and approve. Spec from the user describing the use case. Harness generates plan, tasks, infrastructure, agents, runs evals. The key: AI drives the entire lifecycle, not just code generation. Human oversight at every critical transition. If the harness gets stuck, it escalates with options.">
+<!-- 4: Introduce SDD -->
+<div class="slide" data-notes="Spec-driven development: the AI harness drives the entire lifecycle, not just code generation. You describe the use case. The harness generates spec, plan, tasks, builds infrastructure and agents, runs tests and evals. Each transition has a human gate — the orange locks — where you review and approve. If the harness gets stuck, it escalates with options. The human decides what to defer, not the harness.">
   <div class="accent-bar"></div>
   <h2>Spec-driven development</h2>
+  <p style="font-size:1.1rem;opacity:.7;margin-bottom:12px;">An AI harness drives the full lifecycle — you describe the problem, review at every gate.</p>
   <div class="chart">
     <pre class="mermaid">
 flowchart LR
@@ -165,7 +205,7 @@ flowchart LR
     TK --> G3{"🔒"}
     G3 --> BD["🔧 Build\ninfra · agents\nworkflow"]
     BD --> G4{"🔒"}
-    G4 --> EV["✅ Eval\n5/5 pass\n100%"]
+    G4 --> EV["✅ Eval\ntests + evals\npass"]
     EV --> G5{"🔒"}
 
     style S fill:#3498db,color:#fff,stroke:none
@@ -180,48 +220,56 @@ flowchart LR
   <p style="text-align:center;opacity:.5;font-size:.9rem;">🔒 = human gate — harness stops, you review and approve</p>
 </div>
 
-<!-- 5: What the harness automates -->
-<div class="slide" data-notes="Three layers, all harness-driven via MCP and CLI. Event Portal MCP designs domains, events, schemas. Broker MCP has 60 tools — creates queues, subscriptions, fan-out. sam config apply deploys agents, workflows, toolsets, entrypoints. sam eval runs the quality gate. The only manual steps: Solace Cloud account (once), Gemini API key (once), and reviewing at gates.">
+<!-- 5: Old vs New -->
+<div class="slide" data-notes="Now the comparison makes sense. The audience knows the SDD flow — they can see how each old-way pain point maps to a harness-driven step. The harness generates, builds, runs tests, deploys. You review at gates. ~90% harness-driven.">
   <div class="accent-bar"></div>
-  <h2>~90% harness-driven</h2>
+  <h2>Traditional vs spec-driven</h2>
+  <div style="display:grid;grid-template-columns:1fr 40px 1fr;gap:0;align-items:start;">
+    <div><h3 style="color:var(--red);font-size:1rem;margin-bottom:8px;">Traditional</h3></div>
+    <div></div>
+    <div><h3 style="color:var(--green);font-size:1rem;margin-bottom:8px;">New way: spec-driven development</h3></div>
+    <div style="font-size:.9rem;opacity:.6;padding:6px 0;">Weeks of architecture docs and meetings</div>
+    <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
+    <div style="font-size:.9rem;opacity:.85;padding:6px 0;">You describe the use case — <strong style="color:var(--green);">harness generates</strong> spec in minutes</div>
+    <div style="font-size:.9rem;opacity:.6;padding:6px 0;">Manual coding, guessing, trial-and-error</div>
+    <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
+    <div style="font-size:.9rem;opacity:.85;padding:6px 0;"><strong style="color:var(--green);">Harness provisions</strong> local infra, generates agents and workflows from domain knowledge</div>
+    <div style="font-size:.9rem;opacity:.6;padding:6px 0;">Manual QA, hope it works</div>
+    <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
+    <div style="font-size:.9rem;opacity:.85;padding:6px 0;"><strong style="color:var(--green);">Harness runs</strong> deterministic tests + evals to validate exit conditions</div>
+    <div style="font-size:.9rem;opacity:.6;padding:6px 0;">Separate infra team, re-architecture for prod</div>
+    <div style="color:var(--green);text-align:center;padding:6px 0;">→</div>
+    <div style="font-size:.9rem;opacity:.85;padding:6px 0;"><strong style="color:var(--green);">CI/CD pipeline</strong> — tested locally, validated in CI, deployed to production on Solace Cloud</div>
+  </div>
+</div>
+
+<!-- 6: Control — eval gates -->
+<div class="slide" data-notes="This is not 'hope the LLM does the right thing.' This is spec-driven verification. The success criteria come from the spec, the eval dataset tests them, and the gate blocks bad changes. Drift detection, not drift hope. sam eval run exits non-zero below threshold, designed for CI pipelines.">
+  <div class="accent-bar"></div>
+  <h2>Controlling outcomes</h2>
+  <p style="font-size:1.1rem;opacity:.7;margin-bottom:12px;">Offline evals catch regressions before deploy. Online evals catch edge cases in production and feed them back.</p>
   <div class="chart">
     <pre class="mermaid">
 flowchart LR
-    EP["Event Portal MCP\n📋 domains · events · schemas"] --> BR["Broker MCP — 60 tools\n📦 queues · subscriptions · fan-out"]
-    BR --> AM["sam config apply\n🤖 agents · workflow · toolsets"]
-    AM --> EV["sam eval run\n✅ 5/5 pass · CI-ready"]
+    SC["📋 Success\nCriteria"] --> OFF["🧪 Offline\nDeterministic tests\n+ LLM evals"]
+    OFF --> R{"Pass?"}
+    R -->|"pass"| D["✅ Deploy"]
+    R -->|"fail"| F["❌ Fix +\nre-run"]
+    F --> OFF
+    D --> ON["📡 Online\nMonitor + eval\nin production"]
+    ON -->|"bad cases"| SC
 
-    style EP fill:#00c895,color:#fff,stroke:none
-    style BR fill:#3498db,color:#fff,stroke:none
-    style AM fill:#9b59b6,color:#fff,stroke:none
-    style EV fill:#00c895,color:#fff,stroke:none
-    </pre>
-  </div>
-  <p style="text-align:center;opacity:.4;font-size:.9rem;">You: describe the use case · review at gates · Solace Cloud account (once)</p>
-</div>
-
-<!-- 6: Control — eval numbers + flow -->
-<div class="slide" data-notes="38 success criteria across 5 categories — functional, agent-level, integration, governance, eval. Every criterion maps to a concrete test. The eval dataset covers all 3 severity paths. sam eval run exits non-zero below threshold, designed for CI pipelines. Break a prompt, eval fails, blocked. Fix it, passes, safe to deploy. This is not 'hope the LLM works.' This is spec-driven verification.">
-  <div class="accent-bar"></div>
-  <h2>Controlling outcomes</h2>
-  <div class="nums" style="margin-bottom:20px;">
-    <div class="num"><div class="num-val">38</div><div class="num-label">success criteria</div></div>
-    <div class="num"><div class="num-val">5/5</div><div class="num-label">eval pass rate</div></div>
-    <div class="num"><div class="num-val" style="color:var(--orange);">0</div><div class="num-label">regressions deployed</div></div>
-  </div>
-  <div style="display:flex;justify-content:center;min-height:280px;align-items:center;">
-    <pre class="mermaid">
-flowchart LR
-    A["Spec\ncriteria"] --> B["Eval\ndataset"] --> C["sam eval run\n--threshold"]
-    C -->|"pass"| D["✅ Deploy"]
-    C -->|"fail"| E["❌ Blocked"]
-
-    style A fill:#555,color:#fff,stroke:none
-    style B fill:#555,color:#fff,stroke:none
-    style C fill:#3498db,color:#fff,stroke:none
+    style SC fill:#3498db,color:#fff,stroke:none
+    style OFF fill:#9b59b6,color:#fff,stroke:none
+    style ON fill:#ff6b35,color:#fff,stroke:none
     style D fill:#00c895,color:#fff,stroke:none
-    style E fill:#e74c3c,color:#fff,stroke:none
+    style F fill:#e74c3c,color:#fff,stroke:none
+    style R fill:#555,color:#fff,stroke:none
     </pre>
+  </div>
+  <div style="display:flex;justify-content:center;gap:40px;margin-top:12px;font-size:.85rem;opacity:.6;">
+    <div><strong style="color:var(--purple);">Offline:</strong> Deterministic tests (approve → publish?) + evals (right SKUs? severity?)</div>
+    <div><strong style="color:var(--orange);">Online:</strong> Bad cases feed back as new test cases → continuous improvement</div>
   </div>
 </div>
 

@@ -2,24 +2,19 @@
 name: solace-agent-mesh-development
 description: Build, test, and deploy Solace Agent Mesh agents, workflows, toolsets, and entrypoints. Drives the full SDD process from spec to eval.
 triggers:
-  - agent mesh
-  - sam config
-  - sam eval
-  - sam task
-  - sam toolset
-  - workflow
-  - toolset
-  - entrypoint
-  - HITL
-  - human in the loop
-  - approval
-  - Agent Mesh
-  - build an agent
-  - build a workflow
-  - new use case
-  - event-driven
-  - stock-out
-  - shipment delay
+  - solace agent mesh
+  - solace agent
+  - sam config apply
+  - sam config plan
+  - sam eval run
+  - sam task send
+  - sam toolset init
+  - agent mesh workflow
+  - agent mesh toolset
+  - agent mesh entrypoint
+  - solace HITL
+  - solace event-driven
+  - solace use case
 allowed_tools: Read Grep Glob Bash Write Edit WebFetch
 ---
 
@@ -60,12 +55,19 @@ Claude Code), the built-in skills provide the full design guides. Our `agents.md
 
 ## First: detect the project state
 
-Before answering, check what exists:
+Before answering, check what exists to determine where to resume:
 
-1. **No `sdd/spec.md`?** → This is a new project. Start the SDD flow (see below).
-2. **Has `sdd/spec.md` but no `mesh/` directory?** → Spec exists, needs implementation. Read `references/project-structure.md`.
-3. **Has `mesh/manifest.yaml`?** → Implementation in progress. Route to the right reference.
-4. **Has `mesh/experiments/`?** → Eval phase. Read `references/evals.md`.
+1. **No `sdd/spec.md`?** → New project. Start the SDD flow from Phase 0.
+2. **Has `sdd/spec.md` but no `sdd/plan.md`?** → Spec done, start Phase 2 (Plan).
+3. **Has `sdd/plan.md` but no `sdd/tasks.md`?** → Plan done, start Phase 3 (Tasks).
+4. **Has `sdd/tasks.md` but no `mesh/` directory?** → Tasks done, start Phase 4 (Build). Read `references/project-structure.md`.
+5. **Has `mesh/manifest.yaml`?** → Implementation in progress. Read `sdd/tasks.md` and check the traceability matrix for the first task with status not `done`. Resume from that task.
+6. **Has `mesh/experiments/`?** → Eval phase. Read `references/evals.md`.
+
+**Resuming mid-phase:** If `sdd/tasks.md` has a traceability matrix, read it to find
+where work stopped. Look for tasks marked `done` vs unmarked. Also check git log for
+recent commits to understand what was last completed. Present your assessment to the
+user: "It looks like Phase 4 is in progress — tasks T1-T3 are done, T4 is next. Continue?"
 
 ## New project → Drive the SDD flow
 

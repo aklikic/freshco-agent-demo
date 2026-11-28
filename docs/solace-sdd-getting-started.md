@@ -11,16 +11,46 @@
 
 ## Getting started
 
-Copy the skill, start Claude Code, describe your problem:
+Copy the skill, start Claude Code, type your prompt:
 
 ```bash
+# 1. Copy the skill to your project
 cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
+
+# 2. Start Claude Code in your project
 cd /path/to/your-project
 claude
 ```
 
 ```
-"I want to build an event-driven agent solution for [your use case]."
+# 3. Invoke the skill explicitly and describe your use case:
+/solace-agent-mesh-development I want to build a solution for [your use case].
+```
+
+The `/solace-agent-mesh-development` prefix ensures the right skill is invoked — no
+conflicts with other skills (Akka, etc.) that may share generic trigger words.
+The skill detects no `sdd/spec.md` → starts the SDD flow → scaffolds from templates
+→ asks clarifying questions → goes.
+
+### Example prompt (FreshCo use case)
+
+The more context you provide upfront, the fewer clarifying questions the harness needs to ask:
+
+```
+/solace-agent-mesh-development I want to build a solution for a grocery supply chain.
+
+A delivery truck to a store is late. I need agents that:
+- Detect which products will run out before the truck arrives
+- Assess severity based on inventory and sales data
+- Propose a store-to-store transfer from a nearby store
+- Route through human approval with role-based thresholds
+  (store manager ≤ €500, regional manager above)
+- Execute the transfer via a downstream WMS system
+
+The solution should handle multiple severity paths (low = log only,
+medium = auto-approve, high = human approval), fan-out the delay event
+to operations, analytics, and audit consumers, and be resilient with
+partitioned queues, dead-letter, and deduplication.
 ```
 
 The skill detects no `sdd/spec.md` → starts the SDD flow → scaffolds from templates → goes.
