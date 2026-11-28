@@ -13,7 +13,7 @@ See:
 - `sdd/spec.md` — what we built (technology-agnostic)
 - `sdd/plan.md` — how we built it (Solace architecture + decisions)
 - `sdd/tasks.md` — ordered implementation tasks with exit criteria
-- `presentation/demo-script.md` — DevEx and business demo scripts
+- `RUN-DEMO.md` — demo scenarios (harness-guided, 3 scenarios)
 - `setup-log.md` — detailed build log with DX findings
 - `docs/solace-dx-feedback.md` — DX feedback for Solace (14 friction points)
 - `docs/ci-cd.md` — CI/CD pipeline guide

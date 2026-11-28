@@ -50,8 +50,8 @@ cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
 
 | File | Purpose |
 |------|---------|
-| [presentation/deck.md](presentation/deck.md) | 11-slide deck — speed, control, resilience, day 2, democratize |
-| [presentation/demo-script.md](presentation/demo-script.md) | Demo beats aligned with deck slides |
+| [presentation/deck.html](presentation/deck.html) | HTML deck — Mermaid charts, speaker notes (S key), clickable SDD steps |
+| [RUN-DEMO.md](RUN-DEMO.md) | Demo scenarios — harness-guided with 3 scenarios |
 
 ### Give feedback to Solace
 
