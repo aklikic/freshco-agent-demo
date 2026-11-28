@@ -127,11 +127,47 @@ flowchart LR
   </div>
 </div>
 
-<!-- 3: How we build it — SDD -->
+<!-- 3: Architecture -->
+<div class="slide" data-notes="This is the solution architecture. MQTT in from the truck simulator. Topic fan-out to 3 queues: operations (triggers agents), analytics, audit — same event, different consumers. The workflow is a deterministic DAG. Each agent has one job. Partitioned queue ensures ordering per store. WMS consumer is idempotent with deduplication on transferId. DMQ catches poison messages.">
+  <div class="accent-bar"></div>
+  <h2>The architecture</h2>
+  <div class="chart">
+    <pre class="mermaid">
+flowchart LR
+    SIM["🚛 Truck Simulator\nMQTT"] -->|"ShipmentDelayed"| FAN{"Topic\nfan-out"}
+    FAN --> Q1["Store Operations\nQueue"]
+    FAN -.-> Q2["Analytics\nQueue"]
+    FAN -.-> Q3["Audit\nQueue"]
+
+    Q1 -->|"trigger"| IA["🤖 Impact Agent\nWhich SKUs will run out?"]
+    IA --> SW{"Severity?"}
+
+    SW -->|low| LOG["Log only"]
+    SW -->|medium| RA_M["🤖 Replenishment Agent\nPropose transfer\nauto-approve"]
+    SW -->|high| RA_H["🤖 Replenishment Agent\nPropose transfer"]
+    RA_H --> AA["👤 Approval Agent\nHuman approves\nstore mgr ≤ €500"]
+
+    RA_M --> PUB["Transfer\nRequested"]
+    AA -->|"approved"| PUB
+
+    PUB --> Q4["WMS Transfers\npartitioned · DMQ"]
+    Q4 --> WMS["WMS Consumer"]
+
+    style SIM fill:#3498db,color:#fff,stroke:none
+    style AA fill:#ff6b35,color:#fff,stroke:none
+    style WMS fill:#00c895,color:#fff,stroke:none
+    style Q4 fill:#e74c3c,color:#fff,stroke:none
+    style SW fill:#9b59b6,color:#fff,stroke:none
+    style FAN fill:#9b59b6,color:#fff,stroke:none
+    </pre>
+  </div>
+</div>
+
+<!-- 4: SDD -->
 <div class="slide" data-notes="Spec-driven development: the AI harness drives the entire lifecycle, not just code generation. You describe the use case. The harness generates spec, plan, tasks, builds infrastructure and agents, runs tests and evals. Each transition has a human gate — the orange locks — where you review and approve. If the harness gets stuck, it escalates with options. The human decides what to defer, not the harness.">
   <div class="accent-bar"></div>
-  <h2>How we build it — spec-driven development</h2>
-  <p style="font-size:1.1rem;opacity:.7;margin-bottom:12px;">An AI harness drives the full lifecycle — you describe the problem, review at every gate.</p>
+  <h2>Spec-driven development</h2>
+  <p style="font-size:1.05rem;opacity:.7;margin-bottom:12px;">A reference SDD workflow — can be replaced by SpecKit, OpenSpec, or adjusted to your SDLC.</p>
   <div class="chart">
     <pre class="mermaid">
 flowchart LR
@@ -181,43 +217,7 @@ flowchart LR
   </div>
 </div>
 
-<!-- 5: Architecture -->
-<div class="slide" data-notes="Now that the audience knows the use case and the process, show the architecture. MQTT in from the truck simulator. Topic fan-out to 3 queues: operations (triggers agents), analytics, audit — same event, different consumers. The workflow is a deterministic DAG. Each agent has one job. Partitioned queue ensures ordering per store. WMS consumer is idempotent with deduplication on transferId. DMQ catches poison messages.">
-  <div class="accent-bar"></div>
-  <h2>The architecture</h2>
-  <div class="chart">
-    <pre class="mermaid">
-flowchart LR
-    SIM["🚛 Truck Simulator\nMQTT"] -->|"ShipmentDelayed"| FAN{"Topic\nfan-out"}
-    FAN --> Q1["Store Operations\nQueue"]
-    FAN -.-> Q2["Analytics\nQueue"]
-    FAN -.-> Q3["Audit\nQueue"]
-
-    Q1 -->|"trigger"| IA["🤖 Impact Agent\nWhich SKUs will run out?"]
-    IA --> SW{"Severity?"}
-
-    SW -->|low| LOG["Log only"]
-    SW -->|medium| RA_M["🤖 Replenishment Agent\nPropose transfer\nauto-approve"]
-    SW -->|high| RA_H["🤖 Replenishment Agent\nPropose transfer"]
-    RA_H --> AA["👤 Approval Agent\nHuman approves\nstore mgr ≤ €500"]
-
-    RA_M --> PUB["Transfer\nRequested"]
-    AA -->|"approved"| PUB
-
-    PUB --> Q4["WMS Transfers\npartitioned · DMQ"]
-    Q4 --> WMS["WMS Consumer"]
-
-    style SIM fill:#3498db,color:#fff,stroke:none
-    style AA fill:#ff6b35,color:#fff,stroke:none
-    style WMS fill:#00c895,color:#fff,stroke:none
-    style Q4 fill:#e74c3c,color:#fff,stroke:none
-    style SW fill:#9b59b6,color:#fff,stroke:none
-    style FAN fill:#9b59b6,color:#fff,stroke:none
-    </pre>
-  </div>
-</div>
-
-<!-- 6: Control — eval gates -->
+<!-- 5: Control — eval gates -->
 <div class="slide" data-notes="This is not 'hope the LLM does the right thing.' This is spec-driven verification. The success criteria come from the spec, the eval dataset tests them, and the gate blocks bad changes. Drift detection, not drift hope. sam eval run exits non-zero below threshold, designed for CI pipelines.">
   <div class="accent-bar"></div>
   <h2>Controlling outcomes</h2>
@@ -299,26 +299,99 @@ flowchart LR
   </div>
 </div>
 
-<!-- 8: Live demo -->
+<!-- 8: How we built FreshCo -->
+<div class="slide" data-notes="Walk through how we used SDD to build FreshCo. One prompt, harness generates spec, plan, tasks with human review at each gate. Then provisions infra (gate before changes), deploys agents, runs the testing pyramid, and evals. 8 steps, 5 gates. If anything fails or gets complex, harness stops and presents options. The human decides.">
+  <div class="accent-bar"></div>
+  <h2>How we built FreshCo</h2>
+  <div style="display:flex;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap;justify-content:center;">
+    <div style="background:rgba(52,152,219,0.1);border:1px solid var(--blue);border-radius:8px;padding:10px 14px;">
+      <div style="font-size:.65rem;color:var(--blue);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;">1. Prompt</div>
+      <div style="font-size:.75rem;opacity:.8;">Describe use case</div>
+    </div>
+    <div style="color:var(--green);font-size:1rem;">→</div>
+    <div style="background:rgba(0,200,149,0.08);border:1px solid rgba(0,200,149,0.3);border-radius:8px;padding:10px 14px;">
+      <div style="font-size:.65rem;color:var(--green);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;">2. Spec</div>
+      <div style="font-size:.75rem;opacity:.75;">Events · agents<br>Success criteria</div>
+    </div>
+    <div style="background:var(--orange);color:#fff;padding:3px 8px;border-radius:5px;font-size:.65rem;font-weight:700;">🔒</div>
+    <div style="color:var(--green);font-size:1rem;">→</div>
+    <div style="background:rgba(0,200,149,0.08);border:1px solid rgba(0,200,149,0.3);border-radius:8px;padding:10px 14px;">
+      <div style="font-size:.65rem;color:var(--green);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;">3. Plan</div>
+      <div style="font-size:.75rem;opacity:.75;">Architecture<br>AsyncAPI · decisions</div>
+    </div>
+    <div style="background:var(--orange);color:#fff;padding:3px 8px;border-radius:5px;font-size:.65rem;font-weight:700;">🔒</div>
+    <div style="color:var(--green);font-size:1rem;">→</div>
+    <div style="background:rgba(0,200,149,0.08);border:1px solid rgba(0,200,149,0.3);border-radius:8px;padding:10px 14px;">
+      <div style="font-size:.65rem;color:var(--green);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;">4. Tasks</div>
+      <div style="font-size:.75rem;opacity:.75;">Ordered · exit criteria<br>Traceability matrix</div>
+    </div>
+    <div style="background:var(--orange);color:#fff;padding:3px 8px;border-radius:5px;font-size:.65rem;font-weight:700;">🔒</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap;justify-content:center;">
+    <div style="background:rgba(0,200,149,0.08);border:1px solid rgba(0,200,149,0.3);border-radius:8px;padding:10px 14px;">
+      <div style="font-size:.65rem;color:var(--green);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;">5. Infra</div>
+      <div style="font-size:.75rem;opacity:.75;">Queues · fan-out<br>Partitioned · DMQ</div>
+    </div>
+    <div style="background:var(--orange);color:#fff;padding:3px 8px;border-radius:5px;font-size:.65rem;font-weight:700;">🔒</div>
+    <div style="color:var(--green);font-size:1rem;">→</div>
+    <div style="background:rgba(0,200,149,0.08);border:1px solid rgba(0,200,149,0.3);border-radius:8px;padding:10px 14px;">
+      <div style="font-size:.65rem;color:var(--green);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;">6. Deploy</div>
+      <div style="font-size:.75rem;opacity:.75;">Agents · workflow<br>Toolsets · entrypoint</div>
+    </div>
+    <div style="color:var(--green);font-size:1rem;">→</div>
+    <div style="background:rgba(155,89,182,0.08);border:1px solid rgba(155,89,182,0.3);border-radius:8px;padding:10px 14px;">
+      <div style="font-size:.65rem;color:var(--purple);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;">7. Test</div>
+      <div style="font-size:.75rem;opacity:.75;">Unit → agent → HITL<br>Workflow · E2E</div>
+    </div>
+    <div style="color:var(--green);font-size:1rem;">→</div>
+    <div style="background:rgba(0,200,149,0.08);border:1px solid rgba(0,200,149,0.3);border-radius:8px;padding:10px 14px;">
+      <div style="font-size:.65rem;color:var(--green);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;">8. Eval</div>
+      <div style="font-size:.75rem;opacity:.75;">All paths · LLM judge<br>Offline + online</div>
+    </div>
+    <div style="background:var(--orange);color:#fff;padding:3px 8px;border-radius:5px;font-size:.65rem;font-weight:700;">🔒</div>
+  </div>
+  <div style="display:flex;justify-content:center;gap:20px;margin-top:14px;font-size:.75rem;opacity:.6;">
+    <div><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:rgba(0,200,149,0.3);border:1px solid var(--green);margin-right:4px;"></span> AI harness</div>
+    <div><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:rgba(52,152,219,0.3);border:1px solid var(--blue);margin-right:4px;"></span> You (prompt + review at gates)</div>
+    <div><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:rgba(155,89,182,0.3);border:1px solid var(--purple);margin-right:4px;"></span> Harness runs, you verify</div>
+  </div>
+</div>
+
+<!-- 10: Live demo -->
 <div class="slide" data-notes="6 minutes total. Beat 1: fire the simulator, show the event arriving in 3 queues via Broker MCP list-queues. Beat 2: watch Activities in the desktop app — uncheck 'Show my sessions only' to see entrypoint-triggered tasks. Agents assess, propose. Beat 3: approval card appears in the desktop app. Click approve → TransferRequested. Or deny → no WMS action. Beat 4: sam eval run, show pass. Break a prompt intentionally, show it fails. Fix it, show it passes. Regression blocked. Have fallback branches ready (git checkout step-N).">
   <div class="accent-bar"></div>
   <h2>Live demo</h2>
-  <div class="chart">
-    <pre class="mermaid">
-flowchart LR
-    B1["🚛 Truck delayed\nfan-out to 3 queues"] --> B2["🔍 Agents assess\nat-risk products\nseverity = high"]
-    B2 --> B3["📦 Propose transfer\nfrom nearest store"]
-    B3 --> B4["👤 Human approves\napproval card"]
-    B4 --> B5["✅ Eval gate\ntests + evals pass"]
-
-    style B1 fill:#3498db,color:#fff,stroke:none
-    style B2 fill:#3498db,color:#fff,stroke:none
-    style B3 fill:#9b59b6,color:#fff,stroke:none
-    style B4 fill:#ff6b35,color:#fff,stroke:none
-    style B5 fill:#00c895,color:#fff,stroke:none
-    </pre>
+  <div class="cards cards-3" style="margin-top:12px;">
+    <div class="card" style="border-color:var(--blue);">
+      <h3 style="color:var(--blue);">Scenario 1: Medium severity</h3>
+      <div style="font-size:.85rem;opacity:.75;line-height:1.7;">
+        <div><strong>Harness:</strong> fire truck delay event</div>
+        <div><strong>Cloud:</strong> fan-out to 3 queues</div>
+        <div><strong>Desktop:</strong> agents assess → medium risk</div>
+        <div><strong>Result:</strong> transfer auto-approved, executed</div>
+      </div>
+    </div>
+    <div class="card" style="border-color:var(--orange);">
+      <h3 style="color:var(--orange);">Scenario 2: High severity + HITL</h3>
+      <div style="font-size:.85rem;opacity:.75;line-height:1.7;">
+        <div><strong>Harness:</strong> fire truck delay (3h, perishables)</div>
+        <div><strong>Desktop:</strong> agents assess → high risk → propose transfer</div>
+        <div><strong>Desktop:</strong> approval card → approve or deny</div>
+        <div><strong>Result:</strong> approved → transfer executes</div>
+      </div>
+    </div>
+    <div class="card" style="border-color:var(--green);">
+      <h3>Scenario 3: Tests + evals</h3>
+      <div style="font-size:.85rem;opacity:.75;line-height:1.7;">
+        <div><strong>Harness:</strong> run eval suite → pass</div>
+        <div><strong>Harness:</strong> break a prompt</div>
+        <div style="color:var(--red);"><strong>Result:</strong> eval fails → blocked</div>
+        <div><strong>Harness:</strong> fix prompt → re-run</div>
+        <div style="color:var(--green);"><strong>Result:</strong> eval passes → safe</div>
+      </div>
+    </div>
   </div>
-  <p style="text-align:center;opacity:.7;font-size:1.1rem;">~6 minutes · event to governed action</p>
+  <p style="text-align:center;opacity:.5;font-size:.85rem;margin-top:12px;">Harness follows RUN.md · you watch Desktop App + Cloud Console</p>
 </div>
 
 <!-- 11: Takeaways -->
