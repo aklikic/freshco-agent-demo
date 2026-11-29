@@ -53,8 +53,6 @@ to operations, analytics, and audit consumers, and be resilient with
 partitioned queues, dead-letter, and deduplication.
 ```
 
-The skill detects no `sdd/spec.md` → starts the SDD flow → scaffolds from templates → goes.
-
 ## What to prepare
 
 The more context you provide upfront, the better the generated spec. The harness will ask

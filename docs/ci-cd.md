@@ -50,7 +50,7 @@ deterministic checks.
 
 **HITL consideration:** HITL-gated tools block eval runs. Use a separate eval agent/workflow
 without HITL, or `--hil-auto-approve` for `sam task send` tests. See
-[DX feedback: HITL incompatible with evals](solace-dx-feedback.md#remaining-gaps) for details
+[DX feedback: HITL incompatible with evals](solace-dx-feedback.md#remaining-gap-hitl-incompatible-with-evals-and-scheduled-tasks) for details
 and workarounds.
 
 ### 4. Deploy agents (merge)

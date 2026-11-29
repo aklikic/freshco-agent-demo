@@ -102,7 +102,7 @@ curl -s -X POST \
     "adminState": "start"
   }'
 ```
-Result: `serviceId: uva3r192unq`, `msgVpnName: msgvpn-uva3r192unq`, `creationState: pending`
+Result: `serviceId: <service-id>`, `msgVpnName: <vpn-name>`, `creationState: pending`
 
 Developer tier limits:
 - Clients: 100
@@ -135,12 +135,12 @@ print(f'Username: {d.get(\"MSG_USER\", \"solace-cloud-client\")}')
 ```
 
 Connection details extracted programmatically:
-- MQTT: `ssl://mr-connection-cs19ck9bps5.messaging.solace.cloud:8883`
-- SMF: `tcps://mr-connection-cs19ck9bps5.messaging.solace.cloud:55443`
-- SEMP: `https://mr-connection-cs19ck9bps5.messaging.solace.cloud:943`
-- VPN: `msgvpn-uva3r192unq`
+- MQTT: `ssl://<broker-host>.messaging.solace.cloud:8883`
+- SMF: `tcps://<broker-host>.messaging.solace.cloud:55443`
+- SEMP: `https://<broker-host>.messaging.solace.cloud:943`
+- VPN: `<vpn-name>`
 - Client: `solace-cloud-client` / (in .env)
-- SEMP admin: `msgvpn-uva3r192unq-admin` / (in .env)
+- SEMP admin: `<vpn-name>-admin` / (in .env)
 
 Credentials found in different places in the API response:
 - Messaging creds: top-level `username`/`password` fields in `messagingProtocols`
