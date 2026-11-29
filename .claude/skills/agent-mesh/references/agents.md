@@ -25,22 +25,25 @@ per-node on the **workflow**, not the agent:
 
 Without this, agents return free text and `{{node.output.field}}` refs fail.
 
-## Model config — apiBase is required
+## Model config — example with Gemini (adapt for your provider)
 
 ```yaml
+# Gemini example
 kind: model
 name: gemini-pro
 spec:
   modelType: chat
   provider: google-gemini
   modelName: gemini-2.5-pro
-  apiBase: https://generativelanguage.googleapis.com/v1beta  # NOT in schema example
+  apiBase: https://generativelanguage.googleapis.com/v1beta
   authConfig:
-    api_key: ${GEMINI_API_KEY}      # or configure in desktop app Models UI
+    api_key: ${GEMINI_API_KEY}
 ```
 
-`sam config schema example model` omits `apiBase` — but it's required for Gemini.
+Agent Mesh supports multiple LLM providers: Gemini, OpenAI, Anthropic, AWS Bedrock,
+Azure OpenAI. Adapt `provider`, `modelName`, `apiBase`, and `authConfig` for your choice.
 Configure API keys in the desktop app Models UI (more reliable than YAML).
+`sam config schema example model` shows the base structure.
 
 ## Agent config — minimal pattern
 ```yaml

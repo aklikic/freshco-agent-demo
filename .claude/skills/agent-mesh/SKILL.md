@@ -90,7 +90,7 @@ Check prerequisites and scaffold the project from bundled templates:
      - `SOLACE_CLOUD_TOKEN` — Account → Token Management, full permissions
      - `SOLACE_EP_TOKEN` — same or separate token for Event Portal MCP
    - Agent Mesh desktop app: `curl -fsSL https://raw.githubusercontent.com/SolaceProducts/solace-agent-mesh/main/install/install.sh | sh`
-   - Gemini API key in desktop app Models UI
+   - **Ask the user:** "Which LLM provider? (Gemini, OpenAI, Anthropic, AWS Bedrock, Azure OpenAI)" — configure API key in desktop app Models UI
 
 3. Configure MCP servers for Claude Code (Broker MCP + EP MCP).
 
