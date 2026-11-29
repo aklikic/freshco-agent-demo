@@ -14,6 +14,9 @@
 
 ## Platform
 
+Commands below are for **macOS/Linux**. On Windows, adapt paths from the table below.
+The harness should detect the platform and adjust commands accordingly.
+
 | | macOS | Windows | Linux |
 |---|-------|---------|-------|
 | sam CLI | `/Applications/Solace Agent Mesh.app/Contents/MacOS/sam-desktop` | `%LocalAppData%\Programs\sam\sam-desktop.exe` | `~/.local/bin/sam-desktop` |
@@ -28,10 +31,17 @@
 ### Step 1: Check prerequisites
 
 ```bash
-sam --version 2>/dev/null || echo "MISSING: Agent Mesh desktop app"
+sam --version 2>/dev/null || \
+  /Applications/Solace\ Agent\ Mesh.app/Contents/MacOS/sam-desktop --version 2>/dev/null || \
+  echo "MISSING: Agent Mesh desktop app"
 python3 --version 2>/dev/null || echo "MISSING: Python 3"
 go version 2>/dev/null || echo "MISSING: Go (needed for Broker MCP)"
 uvx --version 2>/dev/null || echo "MISSING: uv (needed for EP MCP)"
+```
+
+If `sam` is not on PATH but the desktop app is installed, create an alias:
+```bash
+alias sam='/Applications/Solace Agent Mesh.app/Contents/MacOS/sam-desktop'
 ```
 
 Install missing dependencies:
@@ -100,7 +110,7 @@ claude mcp add solace-broker --transport http http://localhost:9090/mcp -s proje
 ### Step 4: Configure Agent Mesh
 
 ```bash
-sam --version 2>/dev/null && echo "FOUND: Agent Mesh" || echo "MISSING: Agent Mesh"
+(sam --version 2>/dev/null || /Applications/Solace\ Agent\ Mesh.app/Contents/MacOS/sam-desktop --version 2>/dev/null) && echo "FOUND: Agent Mesh" || echo "MISSING: Agent Mesh"
 ```
 
 If not configured:
@@ -120,7 +130,9 @@ sam config list 2>/dev/null | grep -q "impact-agent" && echo "FOUND: agents" || 
 If not deployed:
 ```bash
 set -a && source .env && set +a && bash infra/queues.sh
-cd mesh && sam config apply
+
+# Deploy Agent Mesh config (--env-file loads root .env for broker credentials)
+cd mesh && sam config apply --env-file ../.env
 ```
 
 🔒 **Gate: confirm deployment.** Run `scripts/verify-infra.sh` to check queues.
@@ -135,8 +147,13 @@ cd mesh && sam config apply
 ### Before running
 
 **Tell the user to open:**
-1. **Solace Cloud Console** → Queues tab — watch messages arrive in 3 queues
-2. **Agent Mesh Desktop App** → Activities — uncheck "Show my sessions only"
+1. **Solace Cloud → Cluster Manager → your broker → Manage → Queues** — watch message counts change across 3 queues
+2. **Solace Cloud → Try Me!** (left sidebar) — to see message payloads in real-time:
+   - On the **Subscriber** side (right panel), enter the broker password in **Client Password**
+   - Click **Connect**
+   - In **Topic Subscriber**, enter `logistics/shipment/delayed/>` and click **Subscribe**
+   - Ignore the "Bind to an endpoint" section at the bottom (the `try-me-queue` error is harmless — we're using direct topic subscription, not queue binding)
+3. **Agent Mesh Desktop App** → Activities — uncheck "Show my sessions only"
 
 ### Run
 
@@ -146,10 +163,18 @@ python3 simulator/truck_delay.py --shipment SHP-DEMO-002 --delay 30 --skus NL-BE
 
 ### Verify together with the user
 
-**In Solace Cloud Console:**
-- [ ] Messages in Store Operations queue
-- [ ] Messages in Analytics queue (fan-out)
-- [ ] Messages in Audit queue (fan-out)
+**In Solace Cloud → Try Me! (Subscriber):**
+- [ ] Full JSON payload visible (shipmentId, storeId, delayMinutes, skusOnBoard)
+
+**In Solace Cloud → Queues:**
+- [ ] `q.storeops.delays` — **0 messages** (expected: the entrypoint consumed the message and triggered the workflow)
+- [ ] `q.analytics.delays` — **1 message queued** (fan-out copy, no consumer attached)
+- [ ] `q.audit.all` — **messages queued** (fan-out copy, catches everything via `>` subscription)
+
+> **Why the difference?** The topic `logistics/shipment/delayed/>` fans out to all 3 queues,
+> but only `q.storeops.delays` has a consumer (our entrypoint). The other queues retain messages
+> until a consumer drains them — this is exactly how pub/sub fan-out works in production.
+> The queue browser shows metadata only (no payload) — use Try Me! to see message content.
 
 **In Agent Mesh Desktop App:**
 - [ ] Activities: workflow trace visible

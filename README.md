@@ -83,4 +83,7 @@ The agents, tools, workflows, and skill have not been hardened or security-teste
 Use as a reference and starting point — additional testing, error handling, and
 security review are required before any production use.
 
+**Tested on macOS only.** Commands and paths in RUN-DEMO.md are macOS/Linux.
+Windows users will need to adapt paths (see the platform table in RUN-DEMO.md).
+
 All company names in the scenario are fictional.

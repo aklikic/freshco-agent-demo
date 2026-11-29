@@ -281,7 +281,11 @@ flowchart TD
     style REPLENISH_M fill:#27ae60,color:#fff
 ```
 
-## Developer experience: Harness vs Console
+## Developer experience and gaps
+
+> Build findings moved to [docs/solace-dx-feedback.md](../docs/solace-dx-feedback.md).
+
+## Developer experience: Harness vs Console (build evidence)
 
 ```mermaid
 pie title Where work happens

@@ -1,8 +1,8 @@
 # Tasks
 
 > Dependency-ordered tasks derived from [plan.md](plan.md), implementing [spec.md](spec.md).
-> Each phase ends with a git branch (demo checkpoint). Tasks within a phase are sequential
-> unless marked parallel.
+> Each phase ends with a git branch checkpoint (optional — useful for demos and rollbacks).
+> Tasks within a phase are sequential unless marked parallel.
 
 ### What changed during build
 

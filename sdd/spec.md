@@ -760,7 +760,7 @@ flowchart TD
 | G2 | Token budget enforced | Agent exceeding budget is warned/blocked | Config + test with low budget | AM dashboard |
 | G3 | RBAC limits tool access | Restricted role cannot call unauthorized tools | `sam eval` or manual test | AM desktop (Enterprise) |
 | G4 | Audit trail is complete | Every agent decision, approval, and denial logged | Script: drain audit queue | — |
-| G5 | A2A agent governed at edge | External agent calls tracked with token usage | `sam` logs | AM dashboard |
+| G5 | A2A agent governed at edge *(deferred — T44)* | External agent calls tracked with token usage | `sam` logs | AM dashboard |
 
 ### Observability
 
@@ -802,7 +802,7 @@ What the harness (Claude Code / CLI) needs to validate each criterion:
 | G2 | Token budget enforced | Config low budget + run agent + check warning in `sam` logs | Yes |
 | G3 | RBAC limits access | `sam eval` with restricted role | Yes (Enterprise) |
 | G4 | Audit trail complete | Script: drain audit queue | Yes |
-| G5 | A2A governed at edge | `sam` logs — check external agent call logged | Yes |
+| G5 | A2A governed at edge *(deferred — T44)* | `sam` logs — check external agent call logged | Deferred |
 | E1 | Dataset covers all paths | Review dataset YAML | Yes |
 | E2 | Tool match passes | `sam eval` | Yes |
 | E3 | Response match passes | `sam eval` | Yes |
