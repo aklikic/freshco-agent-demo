@@ -11,10 +11,10 @@ triggered by an event, in under 60 seconds.
 
 ### Key outcomes
 
-- **Speed** — from business problem to working governed agents in hours, harness drives ~90%
-- **Control** — 38 success criteria, eval gate (5/5 pass), regression blocking
-- **Resilience** — HITL, partitioned queues, DMQ, retry chains, audit — governed from day 1
-- **Production-ready** — same config locally and on Solace Cloud, multi-region HA, zero re-architecture
+- **Rapid delivery** — AI-native, harness drives the lifecycle
+- **Controlled outcomes** — human gates, success criteria validated at every stage
+- **Production-ready** — zero re-architecture, scale by design
+- **Governance built in** — HITL, audit trail, RBAC, token budgets, eval gates from day 1
 
 ---
 
