@@ -74,6 +74,13 @@ user: "It looks like Phase 4 is in progress — tasks T1-T3 are done, T4 is next
 When starting a new Agent Mesh project, drive these phases in order:
 
 ### Phase 0: Setup
+
+**First, check the harness model.** This skill was built and tested with **Claude Opus**.
+If the user is running a different model (Sonnet, Haiku, or non-Claude), warn them:
+"This skill was tested with Claude Opus. Other models may produce lower quality specs,
+miss edge cases, or struggle with complex reasoning steps. Proceed, but review outputs
+more carefully at each gate."
+
 Check prerequisites and scaffold the project from bundled templates:
 
 1. Copy templates to the project root:
