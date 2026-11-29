@@ -74,9 +74,12 @@ across all layers. Live demo included.
 
 ## Current scope and next steps
 
-**Built for Claude Code** — the skill, templates, and RUN-DEMO.md instructions are designed
-for Claude Code as the harness. The domain knowledge (references, constitution) is
-harness-agnostic, but the SDD workflow and project detection logic are Claude Code-specific.
+**Built with Claude Code** using Claude Opus as the harness model. The skill, templates,
+and RUN-DEMO.md instructions are designed for Claude Code. The domain knowledge (references,
+constitution) is harness-agnostic, but the SDD workflow and project detection logic are
+Claude Code-specific. No model optimisation has been done — the skill works but could
+benefit from testing with different model tiers (e.g. Sonnet for routine tasks, Opus for
+spec generation and complex reasoning).
 
 **Next steps:**
 - **Multi-harness support** — adapt the skill for Cursor, Copilot, Windsurf, and other
@@ -86,6 +89,8 @@ harness-agnostic, but the SDD workflow and project detection logic are Claude Co
   framework (SpecKit, OpenSpec, custom). See [docs/sdd-methodology.md](docs/sdd-methodology.md).
 - **Separate skill repo** — publish as a standalone plugin installable via harness
   plugin marketplaces.
+- **Harness model optimisation** — test which model tiers work best for each SDD phase
+  (e.g. smaller models for code generation, larger for spec reasoning and eval design).
 
 ---
 
