@@ -48,6 +48,17 @@ cp -r .claude/skills/agent-mesh /path/to/your-project/.claude/skills/
 
 ### Present at a conference
 
+**Title:** AI-Driven Development for Event-Driven AI Agents
+
+**Abstract:** What if you could go from a business problem to a production-ready,
+governed AI agent system — in a single session? This talk shows how spec-driven
+development with an AI harness transforms the way we build event-driven agent solutions.
+Using a real use case (grocery supply chain stock-out response), we demonstrate: an AI
+harness that drives the full lifecycle from spec to eval, human gates at every critical
+transition, deterministic tests and offline/online evals for controlled outcomes, and
+Solace's platform providing event infrastructure, agent orchestration, and governance
+across all layers. Live demo included.
+
 | File | Purpose |
 |------|---------|
 | [presentation/deck.html](presentation/deck.html) | HTML deck — Mermaid charts, speaker notes (S key), clickable SDD steps |
