@@ -184,9 +184,10 @@ flowchart LR
 </div>
 
 <!-- 3: Why event-driven + agentic -->
-<div class="slide" data-notes="Why event-driven: react in real time (not batch), fan-out to multiple consumers from one event, scale by design — decoupled in space and time. Why agentic: AI reasons over live data (not hardcoded rules), governed with HITL and eval gates, every decision traced and auditable. The architecture shows both working together.">
+<div class="slide" data-notes="Why event-driven for agentic AI? Because agents need the right data at the right moment to reason and act. Without events, agents either poll (too slow, too wasteful) or sit idle until a human pushes context. Event-driven delivery means agents get triggered when something happens — no delay, no missed window. Add fan-out, decoupling, and scale, and you have the backbone agentic AI needs. Why agentic on top: AI reasons over live data instead of hardcoded rules, governed with HITL and eval gates, every decision traced.">
   <div class="accent-bar"></div>
   <h2>The solution: event-driven + agentic</h2>
+  <p style="font-size:1.05rem;opacity:.7;margin-bottom:8px;">Real-time data meets AI reasoning — better decisions, faster</p>
   <div class="chart" style="flex:0 0 auto;">
     <pre class="mermaid">
 flowchart LR
@@ -221,15 +222,15 @@ flowchart LR
     <div><h3 style="color:var(--red);font-size:.85rem;margin-bottom:4px;">Traditional</h3></div>
     <div></div>
     <div><h3 style="color:var(--green);font-size:.85rem;margin-bottom:4px;">Event-driven + AI agents</h3></div>
-    <div style="font-size:.8rem;opacity:.5;padding:3px 0;">Batch detects hours late</div>
+    <div style="font-size:.8rem;opacity:.5;padding:3px 0;">Batch detects hours late, data stale</div>
     <div style="color:var(--green);text-align:center;padding:3px 0;font-size:.85rem;">→</div>
-    <div style="font-size:.8rem;opacity:.75;padding:3px 0;">Real time, fan-out, decoupled</div>
+    <div style="font-size:.8rem;opacity:.75;padding:3px 0;">Events deliver data to agents the moment it matters</div>
     <div style="font-size:.8rem;opacity:.5;padding:3px 0;">Hardcoded rules, no reasoning</div>
     <div style="color:var(--green);text-align:center;padding:3px 0;font-size:.85rem;">→</div>
     <div style="font-size:.8rem;opacity:.75;padding:3px 0;">AI reasons over live data</div>
-    <div style="font-size:.8rem;opacity:.5;padding:3px 0;">No governance, no audit</div>
+    <div style="font-size:.8rem;opacity:.5;padding:3px 0;">Manual approvals, audit after the fact</div>
     <div style="color:var(--green);text-align:center;padding:3px 0;font-size:.85rem;">→</div>
-    <div style="font-size:.8rem;opacity:.75;padding:3px 0;">HITL, eval gates, every decision traced</div>
+    <div style="font-size:.8rem;opacity:.75;padding:3px 0;">HITL, eval gates, every decision traced in real time</div>
   </div>
 </div>
 
@@ -291,7 +292,7 @@ flowchart LR
 <div class="slide" data-notes="This is not 'hope the LLM does the right thing.' This is spec-driven verification. The success criteria come from the spec, the eval dataset tests them, and the gate blocks bad changes. Drift detection, not drift hope. sam eval run exits non-zero below threshold, designed for CI pipelines.">
   <div class="accent-bar"></div>
   <h2>Controlling outcomes</h2>
-  <p style="font-size:1.1rem;opacity:.7;margin-bottom:12px;">Offline evals catch regressions before deploy. Online evals catch edge cases in production and feed them back.</p>
+  <p style="font-size:1.1rem;opacity:.7;margin-bottom:12px;">Non-deterministic doesn't mean uncontrolled</p>
   <div class="chart">
     <pre class="mermaid">
 flowchart LR
